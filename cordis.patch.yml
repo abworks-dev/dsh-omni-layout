@@ -1,0 +1,9 @@
+# dsh-omni-layout bundle patch: one host-tree row carrying this package.
+#
+# The client half is loaded from lib/client.js through the dsh.client manifest
+# in package.json. The host half (lib/index.js) is intentionally a no-op; all
+# layout behavior lives in the browser.
+
+- insert:
+    - id: omni-layout
+      name: 'dsh-omni-layout'
