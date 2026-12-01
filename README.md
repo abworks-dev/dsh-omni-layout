@@ -23,9 +23,23 @@
 - [附录 A：竞品调研与源码事实](docs/design/dsh-omni-layout-appendix.md)
 - [社区约定 §50：多区域布局扩展（草案）](https://github.com/abworks-dev/dsh-plugin-ui-conventions/blob/main/conventions/50-layout-regions.md)
 
+## 设计图
+
+![五区域总览](docs/design/assets/regions-overview.png)
+
+*五区域总览：`sidebar.top`、`sidebar.footer`、`conversation.header`、`conversation.viewtabs`、`rightbar`。*
+
+![扩展候选区域](docs/design/assets/regions-extended.png)
+
+*扩展候选：P1 `conversation.composer` / `conversation.message-actions`，P2 `settings` / `sidebar.workspaces`，P3 `shell.bottom`。*
+
 ## 当前状态
 
 **0.1.0 脚手架阶段。** 仓库已建立插件骨架、设计稿和烟测；运行时区域适配器与编辑面板尚未实现。安装后暂时只暴露一个只读的 `window.__dshOmniLayout`，不会改动现有界面。
+
+## 管理范围
+
+v1 先实现五个核心区域；`conversation.composer`、`conversation.message-actions`、`settings`、`sidebar.workspaces`、`shell.bottom` 作为扩展候选，按 P1/P2/P3 分批接入，详见[设计稿 §5A](docs/design/dsh-omni-layout.md#5a-设计渲染与扩展候选v02)。
 
 ## 开发
 

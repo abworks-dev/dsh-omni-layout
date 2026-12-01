@@ -176,6 +176,52 @@
 
 ---
 
+## 5A. 设计渲染与扩展候选（v0.2）
+
+### 5A.1 五区域总览
+
+![五区域总览](./assets/regions-overview.png)
+
+*图 1：五个核心区域。蓝 `sidebar.top`、橙 `sidebar.footer`、绿 `conversation.header`、紫 `conversation.viewtabs`、粉 `rightbar`；右侧栏与主对话区仅作空间参照。*
+
+### 5A.2 编辑模式
+
+![侧栏顶部编辑模式](./assets/edit-mode.png)
+
+*图 2：`sidebar.top` 的编辑态。左侧是拖拽手柄与显隐复选框；固定锚点（品牌、Settings、当前 tab）灰显上锁；隐藏项进入底部抽屉，拖完即保存、可撤销。*
+
+### 5A.3 运行时架构
+
+![运行时架构](./assets/runtime-architecture.png)
+
+*图 3：发现层（声明属性 → 槽位注册表 → 右栏服务 → DOM 推断 → 人工登记）、五区域适配器、`dsh.layout/v1` 存储、编辑 UI 与上游提案助手。*
+
+### 5A.4 扩展候选：从五区到八区
+
+![扩展候选区域](./assets/regions-extended.png)
+
+*图 4：在五区之外，按「高频、低风险、可逆」筛出的候选区域。橙色虚线为候选框，不代表 v1 必须全部实现。*
+
+| 候选区域 | 宿主槽位 | 优先级 | 可管理内容 | 必须固定 | 主要风险 |
+| --- | --- | --- | --- | --- | --- |
+| `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | **P1** | 输入工具行左右控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan | 输入区是高频操作，误隐藏会直接影响发消息；必须提供一键恢复 |
+| `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | **P1** | 单条消息动作、Turn 尾部动作的排序/显隐；含 `deliverables.file.actions` | 复制/重试等宿主基础动作 | 每条消息重复渲染，需按「条目模板」而非单条消息保存 |
+| `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 | 设置分区主体不是 slot，不能整体重排分区 |
+| `sidebar.workspaces` | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 会话行 hover 按钮、行尾非交互图标的排序/显隐 | 会话标题、当前会话 | 每行重复、随会话列表动态变化，需虚拟化友好 |
+| `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏的显示/隐藏 | 无（但只有一个占位） | 单占位，多个插件需先有一个聚合者；不适合多条目排序 |
+| `conversation.hero.options` | `conversation.hero.options`（list） | P3 | New Session 行右侧选项的排序/显隐 | 宿主主选项 | 低频、条目少，收益有限 |
+
+**不建议纳入**：
+
+- `shell.leading`：窗口 chrome 左上角，含 macOS 红绿灯与宿主「重新打开侧栏」控件，属宿主窗口管理；
+- `shell.overlay`：帧级浮层，任意插件都可注册，语义不是「布局」而是「临时覆盖」；
+- `root` / `main`：宿主框架本身，不属于任何插件；
+- `contextMenu` 等瞬态浮层：生命周期以毫秒计，无法形成稳定布局。
+
+**扩展原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer` 与 `conversation.message-actions`，P2 做 `settings` 与 `sidebar.workspaces`，P3 只做只读展示或整条显隐。
+
+---
+
 ## 6. 交互设计
 
 ### 6.1 入口
