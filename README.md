@@ -2,7 +2,7 @@
 
 > 多区域布局管理器，让 DSH 各处的第三方插件 UI 使用同一套排序、显隐、收纳和布局保存规则。
 
-`dsh-omni-layout` 是 [dsh-plugin-ui-conventions](https://github.com/Han-1413141/dsh-plugin-ui-conventions) 社区约定 §50 的第一个参考实现。它管理的是**区域**，不是整页任意 DOM：每个区域只允许约定内的操作，区域边界、固定锚点和宿主容器都不被改造。
+`dsh-omni-layout` 是 [dsh-plugin-ui-conventions](https://github.com/abworks-dev/dsh-plugin-ui-conventions) 社区约定 §50 的第一个参考实现。它管理的是**区域**，不是整页任意 DOM：每个区域只允许约定内的操作，区域边界、固定锚点和宿主容器都不被改造。
 
 ## 管理的五个区域
 
@@ -21,7 +21,7 @@
 - [设计稿：多区域布局管理器](docs/design/dsh-omni-layout.md)
 - [区域地图：截图 → 槽位](docs/design/region-map.md)
 - [附录 A：竞品调研与源码事实](docs/design/dsh-omni-layout-appendix.md)
-- [社区约定 §50：多区域布局扩展（草案）](https://github.com/Han-1413141/dsh-plugin-ui-conventions/blob/main/conventions/50-layout-regions.md)
+- [社区约定 §50：多区域布局扩展（草案）](https://github.com/abworks-dev/dsh-plugin-ui-conventions/blob/main/conventions/50-layout-regions.md)
 
 ## 当前状态
 

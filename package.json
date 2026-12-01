@@ -80,11 +80,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Han-1413141/dsh-omni-layout.git"
+    "url": "git+https://github.com/abworks-dev/dsh-omni-layout.git"
   },
-  "homepage": "https://github.com/Han-1413141/dsh-omni-layout#readme",
+  "homepage": "https://github.com/abworks-dev/dsh-omni-layout#readme",
   "bugs": {
-    "url": "https://github.com/Han-1413141/dsh-omni-layout/issues"
+    "url": "https://github.com/abworks-dev/dsh-omni-layout/issues"
   },
   "license": "MIT"
 }

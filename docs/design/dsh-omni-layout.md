@@ -2,7 +2,7 @@
 
 > 状态：设计草案，2026-11-30  
 > 目标读者：本插件实现者、社区约定维护者、愿意接入的上游插件作者  
-> 关联文档：[社区约定 §50](https://github.com/Han-1413141/dsh-plugin-ui-conventions/blob/main/conventions/50-layout-regions.md)、[区域地图](./region-map.md)、[附录 A：调研与源码事实](./dsh-omni-layout-appendix.md)  
+> 关联文档：[社区约定 §50](https://github.com/abworks-dev/dsh-plugin-ui-conventions/blob/main/conventions/50-layout-regions.md)、[区域地图](./region-map.md)、[附录 A：调研与源码事实](./dsh-omni-layout-appendix.md)  
 > 设计对象：`dsh-ui-hub`（布局自由派参考）与 `zuojinxin/dsh-sidebar-manager`（入口编排派参考）
 
 ---
@@ -417,7 +417,7 @@ DSH 客户端是 React 渲染的，直接 `appendChild` 会被下一次 render �
 
 ### 8.1 布局文档
 
-采用 [§50.8](https://github.com/Han-1413141/dsh-plugin-ui-conventions/blob/main/conventions/50-layout-regions.md) 的 `dsh.layout/v1`：
+采用 [§50.8](https://github.com/abworks-dev/dsh-plugin-ui-conventions/blob/main/conventions/50-layout-regions.md) 的 `dsh.layout/v1`：
 
 ```json
 {
