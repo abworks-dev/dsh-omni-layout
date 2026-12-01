@@ -378,6 +378,20 @@ def render_extended():
     img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
     d = ImageDraw.Draw(img, "RGBA")
 
+    # P1/P2 session panel: the host "环境" card opened from the session header
+    card = (900, 118, 1188, 310)
+    rounded(d, card, 12, fill="#11161d", outline="#2f3743")
+    text(d, (916, 132), "环境", 13, TEXT, True)
+    icon_square(d, (916, 163, 934, 181), "folder", 10, TEXT_3, "#171b22")
+    text(d, (942, 161), "示例项目 · E:\\Workspace\\Demo", 10, TEXT_2)
+    icon_square(d, (916, 199, 934, 217), "arrow", 10, TEXT_3, "#171b22")
+    text(d, (942, 197), "main", 10, TEXT)
+    text(d, (1100, 197), "项目目录", 10, TEXT_3)
+    icon_square(d, (916, 235, 934, 253), "panel", 10, TEXT_3, "#171b22")
+    text(d, (942, 233), "本地变更 · 1 个文件", 10, TEXT_2)
+    text(d, (1090, 233), "+14  −5", 10, GREEN)
+    region_box(d, (894, 112, 1192, 316), "conversation.session-panel「环境」· P1/P2", AMBER, "below", 6)
+
     # P1 composer
     region_box(d, (330, 1054, 1170, 1176), "conversation.composer · P1", AMBER, "above", 10)
     # P1 message actions

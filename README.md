@@ -4,7 +4,9 @@
 
 `dsh-omni-layout` 是 [dsh-plugin-ui-conventions](https://github.com/abworks-dev/dsh-plugin-ui-conventions) 社区约定 §50 的第一个参考实现。它管理的是**区域**，不是整页任意 DOM：每个区域只允许约定内的操作，区域边界、固定锚点和宿主容器都不被改造。
 
-## 管理的五个区域
+## 管理范围
+
+### 核心五区（v1）
 
 | 区域 ID | 用户看到的位置 | 典型内容 |
 | --- | --- | --- |
@@ -15,6 +17,18 @@
 | `conversation.viewtabs` | 会话标题下方的 tabbar | 对话、轨迹、上下文、画廊、编队、统计等 View |
 
 固定锚点不参与编辑：品牌、设置入口、当前会话标签、右栏开关本身、宿主 Modal 和输入框都不允许被隐藏或搬走。
+
+### v0.2 扩展管理区域
+
+| 区域 ID | 位置 | 优先级 | 可管理内容 |
+| --- | --- | --- | --- |
+| `conversation.composer` | 输入框工具行与卡片下方 | P1 | 左右控件、`dock` 条目的排序/显隐 |
+| `conversation.message-actions` | 单条消息动作与 Turn 尾部 | P1 | 消息动作的排序/显隐 |
+| `conversation.session-panel` | 右上角「环境」卡片 | P1/P2 | 整卡显隐与在 utilities 中的相对位置；卡内事实行只读 |
+| `settings` | 设置页导航与头部 | P2 | 图标/头部动作的排序/显隐 |
+| `sidebar.workspaces` 行内动作 | 侧栏会话行 | P2/P3 | 行内按钮的排序/显隐；工作区列表固定 |
+| `shell.bottom` | 三栏下方全宽条 | P3 | 整条显隐 |
+| `conversation.hero.options` | New Session 行右侧 | P3 | 选项排序/显隐 |
 
 ## 设计文档
 
@@ -31,17 +45,17 @@
 
 *五区域总览：`sidebar.top`、`sidebar.footer`、`conversation.header`、`conversation.viewtabs`、`rightbar`。*
 
-![扩展候选区域](docs/design/assets/regions-extended.png)
+![扩展管理区域](docs/design/assets/regions-extended.png)
 
-*扩展候选：P1 `conversation.composer` / `conversation.message-actions`，P2 `settings` / `sidebar.workspaces`，P3 `shell.bottom`。*
+*v0.2 扩展管理区域：P1 `conversation.composer` / `conversation.message-actions` / `conversation.session-panel`，P2 `settings` / `sidebar.workspaces`，P3 `shell.bottom` / `conversation.hero.options`。*
 
 ## 当前状态
 
 **0.1.0 脚手架阶段。** 仓库已建立插件骨架、设计稿和烟测；运行时区域适配器与编辑面板尚未实现。安装后暂时只暴露一个只读的 `window.__dshOmniLayout`，不会改动现有界面。
 
-## 管理范围
+## 版本与阶段
 
-v1 先实现五个核心区域；`conversation.composer`、`conversation.message-actions`、`settings`、`sidebar.workspaces` 行内动作、`shell.bottom` 作为扩展候选，按 P1/P2/P3 分批接入，详见[设计稿 §5A](docs/design/dsh-omni-layout.md#5a-设计渲染与扩展候选v02)。
+v1 先实现核心五区；v0.2 按上表把七个扩展区域分批接入。每个区域先通过 §50 的准入条件和 dry-run 验收，详见[设计稿 §5A](docs/design/dsh-omni-layout.md#5a-设计渲染与-v02-管理范围)。
 
 ## 开发
 

@@ -109,6 +109,8 @@
 | `conversation.viewtabs` | 会话下侧 tabbar | `conversation.view`（注册表） + `conversation.session.header.views.actions`（More 行） | View tab 顺序与显隐 | 当前 View、宿主保留的 `chat` |
 
 > 右侧栏的 tab 条没有公开 list 槽：`sidebar.right.pane.tab` 是 keyed，key 由右栏宿主（本机为 `dsh-better-sidebar`）分发。详见 [region-map.md](./region-map.md)。
+>
+> 以上是 v1 的核心五区。v0.2 另外把 `conversation.composer`、`conversation.message-actions`、`conversation.session-panel`、`settings`、`sidebar.workspaces` 行内动作、`shell.bottom`、`conversation.hero.options` 七个区域纳入管理，完整清单、优先级和固定边界见 [§5A.4](#5a4-v02-管理范围从五区到更多区域)。
 
 ### 4.3 区域不是「任意容器」
 
@@ -176,7 +178,7 @@
 
 ---
 
-## 5A. 设计渲染与扩展候选（v0.2）
+## 5A. 设计渲染与 v0.2 管理范围
 
 > 以下图片按 DSH 桌面端 0.2.3-alpha.2 的界面结构重建，不是真实截图；品牌标识、头像、对话、插件、文件与项目名称均为示例。区域框按 `cordis_inspect` 的槽位树对齐，不按截图像素硬描；实际主题、缩放与侧栏宽度会让间距略有差异。
 
@@ -198,16 +200,17 @@
 
 *运行时架构：发现层（声明属性 → 槽位注册表 → 右栏服务 → DOM 推断 → 人工登记）、五区域适配器、`dsh.layout/v1` 存储、编辑 UI 与上游提案助手。*
 
-### 5A.4 扩展候选：从五区到更多区域
+### 5A.4 v0.2 管理范围：从五区到更多区域
 
-![扩展候选区域](./assets/regions-extended.png)
+![扩展管理区域](./assets/regions-extended.png)
 
-*扩展候选区域：在五区之外或区域内部更深一层，按「高频、低风险、可逆」筛出的候选区域。橙色虚线为候选框，不代表 v1 必须全部实现。*
+*v0.2 管理区域：在五区之外或区域内部更深一层，按「高频、低风险、可逆」筛出的区域。橙色虚线只是当前版本的分期提示，不代表永久排除；每个区域都必须满足 §50 的准入条件。图中右上角「环境」卡片是 `conversation.session-panel`，只允许整卡显隐与相对位置，卡内事实行只读。*
 
-| 候选区域 | 宿主槽位 | 优先级 | 可管理内容 | 必须固定 | 主要风险 |
+| 管理区域 | 宿主槽位 | 优先级 | 可管理内容 | 必须固定 | 主要风险 |
 | --- | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | **P1** | 输入工具行左右控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan | 输入区是高频操作，误隐藏会直接影响发消息；必须提供一键恢复 |
 | `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | **P1** | 单条消息动作、Turn 尾部动作的排序/显隐；含 `deliverables.file.actions` | 复制/重试等宿主基础动作 | 每条消息重复渲染，需按「条目模板」而非单条消息保存 |
+| `conversation.session-panel`（「环境」卡片） | 无公开 slot；宿主 `session-panel`（`conversation.session.header.utilities` 的 `session-panel` occupant）内部的「环境」分栏 | **P1/P2** | 整张「环境」卡片的显示/隐藏，以及在 `utilities` 内的相对位置；卡片内「项目 / 检出 / 本地变更」整行作为只读信息保留 | 当前分支、本地变更、连接状态等事实行；卡内字段不拆开 | 不是独立 slot，只能发现宿主容器；拆内部字段会破坏环境感知，必须整卡管理 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 | 设置分区主体不是 slot，不能整体重排分区 |
 | `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮、行尾非交互图标的排序/显隐；工作区列表本身固定 | 会话标题、当前会话、工作区列表 | 每行重复、随会话列表动态变化，需虚拟化友好 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏的显示/隐藏 | 无（但只有一个占位） | 单占位，多个插件需先有一个聚合者；不适合多条目排序 |
@@ -220,7 +223,7 @@
 - `root` / `main`：宿主框架本身，不属于任何插件；
 - `contextMenu` 等瞬态浮层：生命周期以毫秒计，无法形成稳定布局。
 
-**扩展原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer` 与 `conversation.message-actions`，P2 做 `settings` 与 `sidebar.workspaces` 行内动作，P3 只做只读展示或整条显隐。
+**管理原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer`、`conversation.message-actions` 与 `conversation.session-panel`，P2 做 `settings` 与 `sidebar.workspaces` 行内动作，P3 只做只读展示或整条显隐。以上七个区域是 v0.2 的管理内容，不再是纸面候选；实现顺序按 P1 → P2 → P3，但每个区域都必须先通过 §50 的 dry-run 验收。
 
 ---
 
