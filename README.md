@@ -10,13 +10,13 @@
 
 | 区域 ID | 用户看到的位置 | 典型内容 |
 | --- | --- | --- |
-| `sidebar.top` | 左侧栏顶部（口语中的 sidebar header） | 品牌、新会话、工作区列表、面板列表、插件入口 |
-| `sidebar.footer` | 左侧栏底部 | 设置旁的动作、账号/设备/数据类入口 |
+| `sidebar.top` | 左侧栏顶部（口语中的 sidebar header） | 品牌、新会话、面板列表（如免费搜索/更多）、工作区列表 |
+| `sidebar.footer` | 左侧栏底部 | 插件入口图标（`sidebar.footer.action`）、设置旁动作、账号/头像 |
 | `rightbar` | 右侧栏 | 右栏页签顺序、默认页签、展开/关闭 |
 | `conversation.header` | 会话标题行及右上角 | 标题旁动作、右对齐工具、最右角控件 |
 | `conversation.viewtabs` | 会话标题下方的 tabbar | 对话、轨迹、上下文、画廊、编队、统计等 View |
 
-固定锚点不参与编辑：品牌、设置入口、当前会话标签、右栏开关本身、宿主 Modal 和输入框都不允许被隐藏或搬走。
+固定锚点不参与编辑：品牌、设置入口、当前会话标签、右栏开关本身、宿主 Modal 和输入框都不允许被隐藏或搬走。`sidebar.top` 的面板列表（如「免费搜索」「更多」）是面板入口，不是插件入口图标；插件入口图标在 `sidebar.footer` 的 `sidebar.footer.action`，位于头像上方。
 
 ### 扩展布局区域（Extension Regions，v0.2）
 

@@ -94,7 +94,7 @@
 
 ### 4.1 命名澄清
 
-用户所说的「sidebar header」并不是一个宿主槽位名。DSH 的侧栏顶部是由多个槽位组成的：`sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.panellist`（面板列表）和 `sidebar.panellist.actions`（More 菜单）。本设计把它称为 **`sidebar.top`（侧栏顶部区）**，口语可以叫「sidebar header」，但代码与文档统一用 `sidebar.top`。
+用户所说的「sidebar header」并不是一个宿主槽位名。DSH 的侧栏顶部由品牌、新会话、面板列表（`sidebar.panellist` 对应的 DOM 列表，如「免费搜索」「更多」）和工作区列表组成，本设计称为 **`sidebar.top`（侧栏顶部区）**，口语可以叫「sidebar header」，但代码与文档统一用 `sidebar.top`。注意：插件入口图标不在 `sidebar.top`，它们在 `sidebar.footer` 的 `sidebar.footer.action`，位于头像/设置上方。
 
 用户所说的右上角按钮，也不是一个单独命名的「右上角栏」。它由 `conversation.header` 下的 `conversation.session.header.utilities`（右对齐工具）和 `conversation.session.header.corner`（最右角唯一控件）组成；最右侧那个按钮是**右栏开关**。本设计统称 **`conversation.header`（会话头部区）**，其 `utilities` 子区是「右上角」。
 
@@ -102,8 +102,8 @@
 
 | 区域 ID | 用户说法 | 宿主槽位 | 可编排条目 | 固定锚点 |
 | --- | --- | --- | --- | --- |
-| `sidebar.top` | sidebar header（口语） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`、`sidebar.panellist.actions` | 面板列表行（`sidebar.panellist`）及其 More 行 | 品牌标记、品牌名、新会话行、工作区列表、Settings 入口 |
-| `sidebar.footer` | sidebar footer（口语） | `sidebar.footer.action`、`sidebar.settings` | footer 动作按钮（`sidebar.footer.action`） | Settings 底座、头像/账号 |
+| `sidebar.top` | sidebar header（口语） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`（面板列表）、`sidebar.panellist.actions`（More 行） | 面板列表行（如「免费搜索」「更多」）及其 More 行 | 品牌标记、品牌名、新会话行、工作区列表、面板列表的 More 触发器 |
+| `sidebar.footer` | sidebar footer（口语） | `sidebar.footer.action`、`sidebar.settings` | 插件入口图标（`sidebar.footer.action`） | Settings 底座、头像/账号 |
 | `rightbar` | 右侧栏 | `rightbar`、`rightbar.session`、`sidebar.right.pane.tab`、`sidebar.right.pane.tab.title` | 已注册 tab（keyed） | 当前 tab、关闭按钮、右栏开关 |
 | `conversation.header` | 会话头部（含右上角工具） | `conversation.session.header.actions`、`conversation.session.header.utilities`、`conversation.session.header.corner` | `actions`、`utilities` 两段 list | 会话身份、当前模式、`corner` 的右栏开关 |
 | `conversation.viewtabs` | 会话下侧 tabbar | `conversation.view`（注册表） + `conversation.session.header.views.actions`（More 行） | View tab 顺序与显隐 | 当前 View、宿主保留的 `chat` |
@@ -192,7 +192,7 @@
 
 ![侧栏顶部编辑模式](./assets/edit-mode.png)
 
-*`sidebar.top` 编辑态：左侧是拖拽手柄与显隐复选框；固定锚点（品牌、工作区列表、Settings、当前 tab）灰显上锁；隐藏项进入底部抽屉，拖完即保存、可撤销。*
+*`sidebar.footer` 编辑态（插件入口）：左侧是拖拽手柄与显隐复选框；固定锚点（设置/头像、当前 tab）灰显上锁；隐藏项进入底部抽屉，拖完即保存、可撤销。*
 
 ### 5A.3 运行时架构
 

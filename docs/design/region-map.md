@@ -26,7 +26,7 @@ sidebar（single，整左列）
 ├── sidebar.session.action（hoc，新会话行内容）
 ├── sidebar.workspaces（single，工作区/会话浏览区；固定区，含
 │   sidebar.workspaces.session.row.action、sidebar.session.row.leading/trailing/hover）
-├── sidebar.panellist（list，keyed by panel id；面板入口列表）
+├── sidebar.panellist（面板列表，如「免费搜索」「更多」；不是 footer 插件入口）
 │   └── factory: sidebar.panel.icon（每个面板的图标）
 └── sidebar.panellist.actions（list，面板列表「更多」菜单行）
 ```
@@ -39,17 +39,20 @@ sidebar（single，整左列）
 2. 「新会话」整行按钮；
 3. 「搜索」「更多」两个紧凑行；
 4. 工作区列表（`sidebar.workspaces`，固定区）；
-5. 插件 A / 插件 B / 工作流 / 数据面板 / 代码审查 / 搜索 —— 这一列是 `sidebar.panellist` 的示例渲染结果；
+5. 「免费搜索」是 `sidebar.panellist` 的示例面板条目；
 6. 「更多」里是 `sidebar.panellist.actions` 的菜单行。
 
 ### 1.3 命名结论
 
 - 口语叫 **sidebar header** 没问题，但在 DSH 里不要把它当成一个可注册的 header 容器。
 - 社区约定和插件代码里统一用 **`sidebar.top`**。
-- 可编排的只有 `sidebar.panellist` 的条目；品牌、品牌名、新会话、`sidebar.workspaces`（工作区列表）是固定锚点。
+- 可编排的只有 `sidebar.panellist` 的面板条目（如「免费搜索」「更多」）；品牌、品牌名、新会话、`sidebar.workspaces`（工作区列表）是固定锚点。
+- **插件入口图标不在 `sidebar.top`**：头像上方的插件图标属于 `sidebar.footer.action`，见下一节。
 - 侧栏顶部的「更多」是宿主自己的收纳入口，不是插件的「已隐藏」列表。布局管理器可以把自己的隐藏项放在自己的管理器面板里，不要和宿主 More 混在一起。
 
-### 1.4 本机实测条目
+### 1.4 本机 `sidebar.panellist` 注册条目
+
+> 下表是注册表中的面板条目；实际是否显示、显示在 `sidebar.panellist` 还是收进「更多」，由宿主状态和用户设置决定。
 
 | 条目 | 稳定键建议 | 默认 order |
 |---|---|---|
@@ -68,7 +71,7 @@ sidebar（single，整左列）
 
 ```text
 sidebar（single）
-├── sidebar.footer.action（list，Settings 旁的可选动作）
+├── sidebar.footer.action（list，头像/设置上方的插件入口图标）
 └── sidebar.settings（single，设置/账号/头像座位）
     ├── settings.trigger（打开设置）
     ├── settings.launcher（外部设置页）
@@ -87,14 +90,14 @@ sidebar（single）
 
 ### 2.2 截图里看到什么
 
-- 工作区最后一行「示例工作区」下面是一排第三方 footer 图标；
+- 工作区下面、头像上方是一排插件入口图标；
 - 左下角是示例用户头像（带在线状态点）；
 - 这一排对应 `sidebar.footer.action`，头像/设置对应 `sidebar.settings`。
 
 ### 2.3 命名结论
 
 - 统一用 **`sidebar.footer`**。
-- 可编排的只有 `sidebar.footer.action` 里的动作；`sidebar.settings` 是固定锚点，不能移动、不能隐藏、不能改 order。
+- 可编排的是 `sidebar.footer.action` 里的插件入口图标和动作；`sidebar.settings` 是固定锚点，不能移动、不能隐藏、不能改 order。
 - 排序不得改变 §20 的 42/36 几何和容量公式。管理器只改顺序/可见性，不能因为「用户排了序」就绕过 `required(count)`。
 
 ### 2.4 本机实测条目
@@ -276,8 +279,8 @@ root
 
 | 区域 | 适配器类型 | 发现方式 | 排序方式 |
 |---|---|---|---|
-| `sidebar.top` | 垂直列表 | `[data-slot="sidebar.panellist"]` 的直接子项 + 槽位注册表 | 同父节点 `insertBefore`；折叠态保持顺序 |
-| `sidebar.footer` | 水平行 | `[data-slot="sidebar.footer.action"]` 的直接子项 | 同父节点 `insertBefore`；不碰 `sidebar.settings` |
+| `sidebar.top` | 垂直列表 | `sidebar.panellist` 的面板列表 DOM + 槽位注册表 | 同父节点 `insertBefore`；折叠态保持顺序 |
+| `sidebar.footer` | 水平行 | `[data-slot="sidebar.footer.action"]` 的直接子项（插件入口图标） | 同父节点 `insertBefore`；不碰 `sidebar.settings` |
 | `rightbar` | keyed tab 条 | `role=tab` + `sidebar.right.pane.tab` 的 key；better-sidebar `getTabs()` 辅助 | DOM 顺序 + 观察器重放；宽度交给宿主 |
 | `conversation.header` | 双 lane 列表 | `[data-slot="conversation.session.header.actions"]` / `.utilities` 的直接子项 | 分 lane 同父重排；`.corner` 不动 |
 | `conversation.viewtabs` | 水平 tab 条 | `role=tab` + `conversation.view` 注册表；`views.actions` 菜单行 | DOM 顺序 + More 菜单同步 |

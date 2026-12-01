@@ -208,26 +208,22 @@ def sidebar_top(d):
         d.ellipse((24, y + 11, 30, y + 17), fill=BLUE if active else TEXT_3)
         text(d, (42, y + 6), label, 12, TEXT if active else TEXT_2)
     d.line((16, 392, 284, 392), fill=LINE, width=1)
-    text(d, (20, 406), "插件入口", 11, TEXT_3, True)
-    rows = ["插件 A", "插件 B", "工作流", "数据面板", "代码审查", "搜索"]
+    text(d, (20, 406), "面板列表", 11, TEXT_3, True)
+    rows = ["免费搜索", "更多"]
     for i, label in enumerate(rows):
         y = 430 + i * 35
         if i == 0:
             rounded(d, (12, y - 4, 288, y + 27), 8, fill="#1e242e")
-        icon_square(d, (22, y, 40, y + 18), "dot" if i > 1 else "panel", 10, BLUE if i == 0 else TEXT_3, "#1a1f27")
+        icon_square(d, (22, y, 40, y + 18), "search" if i == 0 else "more", 10, BLUE if i == 0 else TEXT_3, "#1a1f27")
         text(d, (50, y + 1), label, 12, TEXT if i == 0 else TEXT_2)
-        for dx in (-6, 0, 6):
-            d.ellipse((260 + dx, y + 8, 263 + dx, y + 11), fill=TEXT_3)
-    y = 646
-    icon_square(d, (22, y, 40, y + 18), "more", 10, TEXT_3, "#171b22")
-    text(d, (50, y + 1), "更多", 12, TEXT_3)
 
 
 def sidebar_footer(d):
-    d.rectangle((0, 1092, SIDEBAR_W, BOTTOM), fill=SIDEBAR)
-    # footer actions (generic seats)
-    for i, glyph in enumerate(["panel", "download", "rightbar"]):
-        icon_square(d, (18 + i * 34, 1100, 46 + i * 34, 1128), glyph, 11, TEXT_3, "#1a1f27")
+    d.rectangle((0, 1046, SIDEBAR_W, BOTTOM), fill=SIDEBAR)
+    # plugin entry icons: sidebar.footer.action, above the account seat
+    text(d, (18, 1054), "插件入口", 10, TEXT_3, True)
+    for i, glyph in enumerate(["panel", "download", "rightbar", "more", "panel", "dot"]):
+        icon_square(d, (18 + i * 30, 1076, 42 + i * 30, 1100), glyph, 9, TEXT_3, "#1a1f27")
     # account seat, bottom-left: a single avatar with a presence dot, as in DSH
     d.ellipse((18, 1140, 54, 1176), fill="#3b4657")
     text(d, (36, 1158), "U", 13, WHITE, True, "mm")
@@ -362,8 +358,8 @@ def save(img, name):
 def render_overview():
     img = draw_base_window()
     d = ImageDraw.Draw(img, "RGBA")
-    region_box(d, (8, 70, 292, 664), "sidebar.top", BLUE, "above")
-    region_box(d, (8, 1092, 292, 1192), "sidebar.footer", ORANGE, "above")
+    region_box(d, (8, 70, 292, 500), "sidebar.top", BLUE, "above")
+    region_box(d, (8, 1046, 292, 1192), "sidebar.footer", ORANGE, "above")
     region_box(d, (308, 70, 1192, 142), "conversation.header", GREEN, "above")
     region_box(d, (308, 150, 1192, 202), "conversation.viewtabs", PURPLE, "below")
     region_box(d, (1208, 70, 1672, 1192), "rightbar", PINK, "above")
@@ -416,7 +412,7 @@ def render_edit_mode():
     d = ImageDraw.Draw(img, "RGBA")
     topbar(img, "dsh-omni-layout · 编辑模式示意（示例内容）")
     rounded(d, (24, 66, 600, 930), 14, fill=WINDOW, outline=LINE)
-    text(d, (44, 84), "sidebar.top · 编辑模式", 18, TEXT, True)
+    text(d, (44, 84), "sidebar.footer · 编辑模式（插件入口）", 18, TEXT, True)
     pill(d, (44, 116), "正在编辑", 10, BLUE, "#18243a", "#245a98")
     rows = [("插件 A", "示例来源", True, False), ("插件 B", "示例来源", True, False), ("工作流", "示例来源", True, False), ("数据面板", "示例来源", True, False), ("代码审查", "示例来源", True, False), ("搜索", "示例来源", False, True), ("更多", "宿主", True, True)]
     for i, (label, owner, shown, fixed) in enumerate(rows):
@@ -450,7 +446,7 @@ def render_edit_mode():
     cards = [
         ("1", "拖拽手柄", "6 点手柄只在编辑态出现；长按 260ms 才开始拖动，避免误触。", BLUE),
         ("2", "显隐复选框", "取消勾选只写 display:none + inert，不注销插件注册；恢复即时生效。", ORANGE),
-        ("3", "固定锚点", "品牌、工作区列表、设置、当前 tab 等锚点灰显并上锁，不能拖动、不能隐藏。", PINK),
+        ("3", "固定锚点", "设置/头像、当前 tab 等锚点灰显并上锁，不能拖动、不能隐藏。", PINK),
         ("4", "隐藏抽屉", "隐藏项进入区域底部抽屉；插件卸载后进入 orphans，二次确认才清理。", PURPLE),
         ("5", "保存与撤销", "拖完即保存，顶部显示状态；30 步撤销，刷新后布局仍在。", GREEN),
     ]
