@@ -153,7 +153,7 @@ main（keyed）
 - 「右上角」= `utilities` + `corner`，不要叫「右侧栏」。
 - 管理器可以排序/隐藏 `utilities` 里的插件条目，但 `.corner` 的宿主控件固定；不能把 `utilities` 的按钮移到 `.corner`。
 - `actions` 和 `utilities` 之间不允许跨 lane 拖动。用户如果想把「费用明细」放到最右，只能通过上游提案让插件改注册 lane，而不是运行时搬家。
-- 点开第 1 个按钮出现的「环境」卡片，是宿主 `session-panel` 的「环境」分栏（项目、检出、本地变更），不是独立插件，也不是 `dsh-better-sidebar` 的诊断浮层。它适合作为 **`conversation.session-panel`** 受保护卡片管理：允许整卡显隐和在 `utilities` 内的相对位置，卡内「项目 / 检出 / 本地变更」是事实行，不拆开、不单独隐藏。
+- 点开第 1 个按钮出现的「环境」卡片，是宿主 `session-panel` 的「环境」分栏，不是独立插件，也不是 `dsh-better-sidebar` 的诊断浮层。它适合作为 **`conversation.session-panel`** 受保护卡片管理：允许整卡显隐和在 `utilities` 内的相对位置；卡内 **项目行、检出行、本地变更行、连接行** 是 P0 事实字段，固定顺序为 项目 → 检出 → 本地变更 → 连接，不拆开、不改名、不重排、不单独隐藏。整卡隐藏需二次确认并保留恢复入口。
 
 ---
 

@@ -24,11 +24,13 @@
 | --- | --- | --- | --- |
 | `conversation.composer` | 输入框工具行与卡片下方 | P1 | 左右控件、`dock` 条目的排序/显隐 |
 | `conversation.message-actions` | 单条消息动作与 Turn 尾部 | P1 | 消息动作的排序/显隐 |
-| `conversation.session-panel` | 右上角「环境」卡片 | P1/P2 | 整卡显隐与在 utilities 中的相对位置；卡内事实行只读 |
+| `conversation.session-panel` | 右上角「环境」卡片 | P1/P2 | 整卡显隐与在 utilities 中的相对位置；隐藏需二次确认并保留恢复入口；项目行/检出行/本地变更行/连接行只读且不可拆 |
 | `settings` | 设置页导航与头部 | P2 | 图标/头部动作的排序/显隐 |
 | `sidebar.workspaces` 行内动作 | 侧栏会话行 | P2/P3 | 行内按钮的排序/显隐；工作区列表固定 |
 | `shell.bottom` | 三栏下方全宽条 | P3 | 整条显隐 |
 | `conversation.hero.options` | New Session 行右侧 | P3 | 选项排序/显隐 |
+
+七个扩展区域与核心五区同属**管理范围**，使用同一套编辑器、布局文档、撤销与导入导出；区别是兼容等级为 **Tier B（适配器区）**，不是次要功能。晋升为 Tier A 的条件见[设计稿 §5A.6](docs/design/dsh-omni-layout.md#5a6-核心区与扩展区不是永久等级)；环境卡片的受保护字段见[设计稿 §5A.5](docs/design/dsh-omni-layout.md#5a5-环境卡片的受保护字段)。
 
 ## 设计文档
 

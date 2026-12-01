@@ -110,7 +110,7 @@
 
 > 右侧栏的 tab 条没有公开 list 槽：`sidebar.right.pane.tab` 是 keyed，key 由右栏宿主（本机为 `dsh-better-sidebar`）分发。详见 [region-map.md](./region-map.md)。
 >
-> 以上是 v1 的核心五区。v0.2 另外把 `conversation.composer`、`conversation.message-actions`、`conversation.session-panel`、`settings`、`sidebar.workspaces` 行内动作、`shell.bottom`、`conversation.hero.options` 七个区域纳入管理，完整清单、优先级和固定边界见 [§5A.4](#5a4-v02-管理范围从五区到更多区域)。
+> 以上是 v1 的核心五区（Tier A 稳定区）。v0.2 另外把 `conversation.composer`、`conversation.message-actions`、`conversation.session-panel`、`settings`、`sidebar.workspaces` 行内动作、`shell.bottom`、`conversation.hero.options` 七个区域纳入**同一管理范围**：它们与核心区使用同一套编辑器、布局文档、撤销与导入导出，但兼容等级是 Tier B（适配器区），晋升条件见 [§5A.6](#5a6-核心区与扩展区不是永久等级)。完整清单、优先级和固定边界见 [§5A.4](#5a4-v02-管理范围从五区到更多区域)。
 
 ### 4.3 区域不是「任意容器」
 
@@ -210,7 +210,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | **P1** | 输入工具行左右控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan | 输入区是高频操作，误隐藏会直接影响发消息；必须提供一键恢复 |
 | `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | **P1** | 单条消息动作、Turn 尾部动作的排序/显隐；含 `deliverables.file.actions` | 复制/重试等宿主基础动作 | 每条消息重复渲染，需按「条目模板」而非单条消息保存 |
-| `conversation.session-panel`（「环境」卡片） | 无公开 slot；宿主 `session-panel`（`conversation.session.header.utilities` 的 `session-panel` occupant）内部的「环境」分栏 | **P1/P2** | 整张「环境」卡片的显示/隐藏，以及在 `utilities` 内的相对位置；卡片内「项目 / 检出 / 本地变更」整行作为只读信息保留 | 当前分支、本地变更、连接状态等事实行；卡内字段不拆开 | 不是独立 slot，只能发现宿主容器；拆内部字段会破坏环境感知，必须整卡管理 |
+| `conversation.session-panel`（「环境」卡片） | 无公开 slot；宿主 `session-panel`（`conversation.session.header.utilities` 的 `session-panel` occupant）内部的「环境」分栏 | **P1/P2** | 整卡显隐与在 `utilities` 内的相对位置；隐藏需二次确认并保留恢复入口；卡内字段只读 | 项目行、检出行、本地变更行、连接行；卡内字段不拆开、不改名、不重排 | 不是独立 slot，只能发现宿主容器；拆内部字段会破坏环境感知，必须整卡管理 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 | 设置分区主体不是 slot，不能整体重排分区 |
 | `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮、行尾非交互图标的排序/显隐；工作区列表本身固定 | 会话标题、当前会话、工作区列表 | 每行重复、随会话列表动态变化，需虚拟化友好 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏的显示/隐藏 | 无（但只有一个占位） | 单占位，多个插件需先有一个聚合者；不适合多条目排序 |
@@ -224,6 +224,53 @@
 - `contextMenu` 等瞬态浮层：生命周期以毫秒计，无法形成稳定布局。
 
 **管理原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer`、`conversation.message-actions` 与 `conversation.session-panel`，P2 做 `settings` 与 `sidebar.workspaces` 行内动作，P3 只做只读展示或整条显隐。以上七个区域是 v0.2 的管理内容，不再是纸面候选；实现顺序按 P1 → P2 → P3，但每个区域都必须先通过 §50 的 dry-run 验收。
+
+### 5A.5 环境卡片的受保护字段
+
+`conversation.session-panel` 是宿主 `session-panel` 的「环境」分栏，不是独立插件。它允许整卡级别的显隐与位置管理，但卡片内部是**会话事实**，不是可编排按钮。字段按宿主「会话面板」文档与 `session-panel` 运行时结构确认如下：
+
+| 字段 | 界面内容 | 数据性质 | 保护级别 | 允许操作 |
+| --- | --- | --- | --- | --- |
+| 项目行 | 当前会话所属项目/工作区：项目名，必要时带项目图标或路径 | 会话上下文 | **P0 事实行** | 始终显示，按宿主顺序；不隐藏、不改名、不搬家 |
+| 检出行 | 当前检出分支；分离 HEAD 时为「不在分支上」+ 缩写提交；检出类型（分支 / 工作树等，按宿主枚举） | 会话上下文 | **P0 事实行** | 始终显示；不隐藏、不改名、不搬家 |
+| 本地变更行 | 仅在 `branch` 范围有文件变更时出现：变更文件数、新增/删除行数；点击打开右侧栏「本地变更」 | 事实值 + 宿主动作 | **P0 事实行** | 出现时始终显示；点击行为不变；不拆成两个条目 |
+| 连接行 | 面板流断开时在末尾出现：连接状态与重连入口（具体文案由宿主决定） | 可用性状态 | **P0 事实行** | 出现时始终显示；不隐藏、不搬到卡片顶部 |
+| 「环境」标题与折叠箭头 | 卡片标题、展开/折叠控件 | 卡片外壳 | **P1 外壳** | 允许整卡折叠/展开；不允许改名 |
+
+**统一规则**：
+
+1. 卡内顺序固定为 **项目 → 检出 → 本地变更 → 连接**；不得重排、改名、起别名、拆分成独立条目、跨区搬运，也不得对单个字段使用 `display:none` / `inert`。
+2. 受保护字段不是插件条目：不生成 stable key、不参与 order 档、不计入可编排条目数；布局文档只记录整卡的 `shown/hidden` 和它在 `utilities` 中的相对顺序。
+3. **整卡隐藏是唯一允许的批量操作**，必须二次确认；隐藏后在 `session-panel` 恢复气泡或布局面板中保留「恢复环境卡片」入口。重新显示时按上述固定顺序恢复字段。
+4. 宿主升级导致字段结构变化时，适配器先降级为只读并报告，不得按类名猜测隐藏或重排字段。
+5. 如果未来宿主把「环境」拆成公开 slot，受保护字段表随之升级为条目级契约；在此之前，**整卡管理是上限**。
+
+### 5A.6 核心区与扩展区不是永久等级
+
+**可以。** 但需要把两个概念分开：
+
+- **管理范围**：v1 五区和 v0.2 七区都是核心管理内容，使用同一套编辑器、布局文档、撤销/重做、预设与导入导出；扩展区不是「次要功能」。
+- **兼容等级**：核心区（Tier A）是稳定性承诺，扩展区（Tier B）是适配器承诺。Tier B 的区域能力可以做到和 Tier A 一样完整，但宿主升级时允许先降级为只读或整区显隐，等适配器跟上后再恢复；Tier A 不允许这种降级。
+
+因此「核心区」不是产品权重，而是**跨版本稳定性的契约**。扩展区晋升为 Tier A 需要同时满足：
+
+1. 有公开的 list/keyed 槽位或稳定注册 API，不能只靠 DOM 推断；
+2. 同一父节点内可逆重排，所有可编排条目都有稳定键；
+3. 固定锚点和恢复路径完整（隐藏可找回、撤销可用、无单点丢失）；
+4. 连续两个 DSH 版本（桌面端 + Web）回归通过，且至少两个真实第三方插件共存；
+5. 不是 single 单占位、per-row 重复结构或瞬态浮层。
+
+| 区域 | 当前等级 | 晋升判断 | 主要缺口 |
+| --- | --- | --- | --- |
+| `conversation.composer` | Tier B | **Tier A 候选** | 输入区是宿主私有组合结构，需要公开子列表与稳定键 |
+| `conversation.message-actions` | Tier B | **Tier A 候选** | 每条消息重复渲染，需要模板级稳定键 |
+| `conversation.session-panel` | Tier B | 保持 Tier B（整卡） | 无公开 slot，只能 DOM 锚定 |
+| `settings` | Tier B | 部分候选（导航/头部动作） | 设置主体不是 slot，不能整体重排 |
+| `sidebar.workspaces` 行内动作 | Tier B | 保持 Tier B（行内） | 每行重复、随会话列表动态变化，需虚拟化友好 |
+| `shell.bottom` | Tier C | 不晋升 | single 单占位，无法做多条目排序 |
+| `conversation.hero.options` | Tier B | 低优先候选 | 条目少、需求弱，先只读 |
+
+> 如果你希望产品语义上「全是核心区」，建议把 Tier A 改称**稳定区**，把 Tier B 改称**核心管理区（适配级）**；这样七个扩展区也是核心管理内容，但工程上仍保留稳定性的差异。是否采用这套命名，是不影响实现的文案选择。
 
 ---
 
