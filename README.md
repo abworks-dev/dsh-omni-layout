@@ -41,15 +41,23 @@
 
 ## 设计图
 
-> 以下为按 DSH 桌面端界面结构重建的示意图，不是真实截图；界面内容全部为示例。
+> 以下除标注为「真实渲染」的图外，均为按 DSH 桌面端界面结构重建的示意图，不是真实截图；界面内容全部为示例。
 
 ![基础布局区域总览](docs/design/assets/regions-overview.png)
 
-*基础布局区域总览：`sidebar.top`、`sidebar.footer`、`conversation.header`、`conversation.viewtabs`、`rightbar`。*
+*基础布局区域总览（实机渲染 + 区域标注）：`sidebar.top`、`sidebar.footer`、`conversation.header`、`conversation.viewtabs`、`rightbar`；底图为实际聊天界面，只叠加彩色虚线框。*
 
 ![扩展布局区域](docs/design/assets/regions-extended.png)
 
-*v0.2 扩展布局区域：P1 `conversation.composer` / `conversation.message-actions` / `conversation.session-panel`，P2 `settings` / `sidebar.workspaces`，P3 `shell.bottom` / `conversation.hero.options`。*
+*v0.2 扩展布局区域与基础区域参照（实机渲染 + 区域标注）：彩色虚线为五个基础区域；橙色虚线为 P1 `conversation.composer` / `conversation.message-actions` / `conversation.session-panel`、P2 `sidebar.workspaces` 行内动作、P3 `shell.bottom`。`settings` 不在聊天视图，`conversation.hero.options` 见下一张 New Session 图。底图为 DSH 0.2.3-alpha.2 Web profile 的实际聊天界面，只叠加区域框。*
+
+![New Session 区域](docs/design/assets/regions-new-session.png)
+
+*New Session（实机渲染 + 区域标注）：居中 hero、工作区行与输入卡片；`conversation.hero.options`（P3）在工作区行右端，`conversation.composer`（P1）覆盖整张输入卡片。截图来自 DSH 0.2.3-alpha.2 Web profile，只叠加虚线区域框，没有重绘界面。*
+
+![New Session 真实渲染](docs/design/assets/new-session-render.png)
+
+*真实渲染：DSH 0.2.3-alpha.2 Web 前端空 profile、1718×1390、深色主题下的实际截图，用于校对上方区域框的位置；空 profile 的插件/模型状态与已配置的桌面端不同。*
 
 ## 当前状态
 

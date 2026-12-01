@@ -72,6 +72,11 @@ def pill(draw, xy, s, size=11, fg=TEXT_2, bg="#1b2028", outline=LINE):
     text(draw, (x + 8, y + 4), s, size, fg, True)
 
 
+def chevron(draw, x, y, color=TEXT_3, size=4):
+    draw.line((x, y, x + size, y + size), fill=color, width=1)
+    draw.line((x + size, y + size, x + 2 * size, y), fill=color, width=1)
+
+
 def dashed_rect(draw, box, color, width=2, dash=10, gap=7):
     x1, y1, x2, y2 = box
     for x in range(x1, x2, dash + gap):
@@ -89,15 +94,19 @@ def corner_ticks(draw, box, color, length=12, width=3):
         draw.line((cx, cy, cx, cy + dy * length), fill=color, width=width)
 
 
-def region_box(draw, box, label, color, label_pos="above", alpha=13):
+def region_box(draw, box, label, color, label_pos="above", alpha=13, label_xy=None):
     """A precise dashed region with the name placed outside the border."""
     x1, y1, x2, y2 = box
     rounded(draw, box, 8, fill=rgba(color, alpha))
     dashed_rect(draw, box, color, 2, 9, 6)
     corner_ticks(draw, box, color, 12, 3)
+    if not label:
+        return
     tw = text_len(draw, label, 12, True)
     pw, ph = tw + 18, 21
-    if label_pos == "above":
+    if label_xy is not None:
+        lx, ly = label_xy
+    elif label_pos == "above":
         lx, ly = x1, y1 - ph - 3
     elif label_pos == "below":
         lx, ly = x1, y2 + 4
@@ -132,6 +141,44 @@ def icon_square(draw, box, glyph, size=15, color=TEXT_2, fill="#1d232c"):
     elif glyph in ("more", "…"):
         for dx in (-6, 0, 6):
             draw.ellipse((cx + dx - 1.5, cy - 1.5, cx + dx + 1.5, cy + 1.5), fill=color)
+    elif glyph == "copy":
+        draw.rounded_rectangle((cx - 8, cy - 6, cx + 3, cy + 7), 2, outline=color, width=2)
+        draw.rounded_rectangle((cx - 2, cy - 9, cx + 8, cy + 4), 2, outline=color, width=2)
+    elif glyph == "thumb_up":
+        draw.rounded_rectangle((cx - 8, cy - 2, cx + 6, cy + 9), 3, outline=color, width=2)
+        draw.line((cx - 3, cy - 2, cx - 3, cy - 9), fill=color, width=2)
+        draw.line((cx - 3, cy - 9, cx + 2, cy - 9), fill=color, width=2)
+    elif glyph == "thumb_down":
+        draw.rounded_rectangle((cx - 8, cy - 9, cx + 6, cy + 2), 3, outline=color, width=2)
+        draw.line((cx - 3, cy + 2, cx - 3, cy + 9), fill=color, width=2)
+        draw.line((cx - 3, cy + 9, cx + 2, cy + 9), fill=color, width=2)
+    elif glyph == "branch":
+        draw.ellipse((cx - 10, cy + 4, cx - 4, cy + 10), outline=color, width=2)
+        draw.ellipse((cx - 10, cy - 10, cx - 4, cy - 4), outline=color, width=2)
+        draw.ellipse((cx + 4, cy - 10, cx + 10, cy - 4), outline=color, width=2)
+        draw.line((cx - 7, cy + 4, cx - 7, cy - 7), fill=color, width=2)
+        draw.line((cx - 7, cy - 7, cx + 4, cy - 7), fill=color, width=2)
+    elif glyph == "mic":
+        draw.rounded_rectangle((cx - 4, cy - 9, cx + 4, cy + 2), 3, outline=color, width=2)
+        draw.arc((cx - 8, cy - 4, cx + 8, cy + 8), 0, 180, fill=color, width=2)
+        draw.line((cx, cy + 8, cx, cy + 11), fill=color, width=2)
+    elif glyph == "sparkle":
+        draw.polygon(
+            [
+                (cx, cy - 9),
+                (cx + 2, cy - 2),
+                (cx + 9, cy),
+                (cx + 2, cy + 2),
+                (cx, cy + 9),
+                (cx - 2, cy + 2),
+                (cx - 9, cy),
+                (cx - 2, cy - 2),
+            ],
+            fill=color,
+        )
+    elif glyph == "agent":
+        draw.ellipse((cx - 4, cy - 9, cx + 4, cy - 1), outline=color, width=2)
+        draw.arc((cx - 7, cy - 2, cx + 7, cy + 9), 0, 180, fill=color, width=2)
     elif glyph in ("rightbar", "◫"):
         draw.rectangle((cx - 9, cy - 7, cx + 9, cy + 7), outline=color, width=2)
         draw.line((cx + 1, cy - 7, cx + 1, cy + 7), fill=color, width=2)
@@ -250,39 +297,47 @@ def view_tabs(d):
 
 
 def chat(d):
-    # user bubble
+    # user turn: right-aligned bubble, meta row under its bottom-right corner
     rounded(d, (744, 238, 1160, 314), 14, fill="#1c2b44", outline="#284066")
     text(d, (764, 252), "这是一条示例消息，用于展示用户气泡的位置与宽度。", 12, TEXT)
     text(d, (764, 276), "所有内容均为示例，不包含真实会话数据。", 11, "#a9c1e8")
-    # assistant answer
-    d.ellipse((330, 344, 360, 374), fill="#235fca")
-    text(d, (345, 359), "AI", 10, WHITE, True, "mm")
-    text(d, (372, 344), "助手", 12, TEXT, True)
-    text(d, (412, 345), "刚刚", 10, TEXT_3)
-    text(d, (372, 374), "这是一段示例回复内容，用于展示消息正文与操作行的排版。", 12, TEXT_2)
-    for i, ww in enumerate([540, 500, 560, 470, 430]):
-        d.rounded_rectangle((372, 404 + i * 24, 372 + ww, 411 + i * 24), 3, fill="#252c37")
-    for i, (glyph, label) in enumerate([("panel", "复制"), ("arrow", "引用"), ("dot", "重试"), ("more", "更多")]):
-        bx = 372 + i * 92
-        icon_square(d, (bx, 538, bx + 24, 562), glyph, 10, TEXT_3, "#171b22")
-        text(d, (bx + 30, 543), label, 10, TEXT_3)
+    text(d, (992, 322), "16:25", 9, TEXT_3)
+    icon_square(d, (1038, 316, 1056, 334), "copy", 8, TEXT_3, "#171b22")
+    icon_square(d, (1062, 316, 1080, 334), "branch", 8, TEXT_3, "#171b22")
+
+    # assistant turn: no avatar and no role label — rule + completion line + body
+    d.line((330, 352, 1160, 352), fill=LINE, width=1)
+    text(d, (330, 362), "已完成，用时 1 分 47 秒", 11, TEXT_3)
+    chevron(d, 488, 362, TEXT_3, 4)
+    text(d, (330, 390), "这是一段示例回复内容，用于展示消息正文与操作行的排版。", 12, TEXT_2)
+    for i, ww in enumerate([700, 660, 720, 620, 560]):
+        d.rounded_rectangle((330, 420 + i * 24, 330 + ww, 427 + i * 24), 3, fill="#252c37")
+    # icon-only action strip: copy / like / dislike / plugin extra / branch
+    for i, glyph in enumerate(["copy", "thumb_up", "thumb_down", "menu", "branch"]):
+        bx = 330 + i * 34
+        icon_square(d, (bx, 540, bx + 24, 564), glyph, 10, TEXT_3, "#171b22")
+    icon_square(d, (1008, 540, 1026, 558), "panel", 8, TEXT_3, "#171b22")
+    text(d, (1032, 545), "用量 1.1M tok", 10, TEXT_3)
+    text(d, (1118, 545), "16:26", 10, TEXT_3)
+
     # second pair
     rounded(d, (744, 628, 1160, 690), 14, fill="#1c2b44", outline="#284066")
     text(d, (764, 646), "第二条示例消息。", 12, TEXT)
-    d.ellipse((330, 736, 360, 766), fill="#235fca")
-    text(d, (345, 751), "AI", 10, WHITE, True, "mm")
-    for i, ww in enumerate([560, 520, 480, 390]):
-        d.rounded_rectangle((372, 742 + i * 24, 372 + ww, 749 + i * 24), 3, fill="#252c37")
+    d.line((330, 730, 1160, 730), fill=LINE, width=1)
+    for i, ww in enumerate([720, 680, 640, 520]):
+        d.rounded_rectangle((330, 748 + i * 24, 330 + ww, 755 + i * 24), 3, fill="#252c37")
 
 
 def composer(d):
     rounded(d, (336, 1058, 1164, 1170), 18, fill="#171a20", outline="#2e333c")
     text(d, (360, 1082), "给 DeepSeek 发消息…", 14, TEXT_3)
-    for i, glyph in enumerate(["plus", "panel", "download", "dot"]):
-        icon_square(d, (360 + i * 38, 1118, 386 + i * 38, 1144), glyph, 11, TEXT_3, "#1d232c")
-    pill(d, (930, 1120), "标准模式", 10, TEXT_2, "#1b2028")
-    d.ellipse((1110, 1112, 1148, 1150), fill=BLUE)
-    text(d, (1129, 1130), "↑", 16, WHITE, True, "mm")
+    icon_square(d, (360, 1116, 386, 1142), "plus", 11, TEXT_3, "#1d232c")
+    pill(d, (400, 1118), "完全权限", 10, TEXT_2, "#1b2028")
+    pill(d, (492, 1118), "∞", 10, TEXT_2, "#1b2028")
+    pill(d, (900, 1118), "高性价比组 max", 10, TEXT_2, "#1b2028")
+    icon_square(d, (1062, 1116, 1086, 1140), "mic", 10, TEXT_3, "#1d232c")
+    d.ellipse((1108, 1110, 1148, 1150), fill=BLUE)
+    text(d, (1128, 1130), "↑", 16, WHITE, True, "mm")
 
 
 def rightbar(d):
@@ -346,55 +401,89 @@ def save(img, name):
     print(f"wrote {path} ({path.stat().st_size} bytes)")
 
 
+def draw_base_regions(d):
+    """The five base regions, measured on the real chat render."""
+    region_box(d, (4, 4, 276, 232), "sidebar.top · 基础", BLUE, "below", 8, (150, 206))
+    region_box(d, (4, 1090, 276, 1236), "sidebar.footer · 基础", ORANGE, "above", 8, (6, 1064))
+    region_box(d, (284, 4, 1361, 74), "conversation.header · 基础", GREEN, "below", 8, (620, 4))
+    region_box(d, (284, 76, 1361, 116), "conversation.viewtabs · 基础", PURPLE, "below", 8, (620, 54))
+    region_box(d, (1365, 4, 1668, 1236), "rightbar · 基础", PINK, "above", 4, (1372, 4))
+
+
 def render_overview():
-    img = draw_base_window()
+    """Annotate the real chat render with the five base regions."""
+    global W, H
+    source = OUT / "chat-render.png"
+    if not source.exists():
+        raise FileNotFoundError(
+            f"{source} is missing: capture a real DSH chat view first."
+        )
+    img = Image.open(source).convert("RGB")
+    W, H = img.size
     d = ImageDraw.Draw(img, "RGBA")
-    region_box(d, (8, 70, 292, 392), "sidebar.top", BLUE, "above")
-    region_box(d, (8, 1046, 292, 1192), "sidebar.footer", ORANGE, "above")
-    region_box(d, (308, 70, 1192, 142), "conversation.header", GREEN, "above")
-    region_box(d, (308, 150, 1192, 202), "conversation.viewtabs", PURPLE, "below")
-    region_box(d, (1208, 70, 1672, 1192), "rightbar", PINK, "above")
+    draw_base_regions(d)
+    text(d, (330, 510), "基础布局区域总览（实机渲染 + 区域标注）：彩色虚线框只表示区域边界，界面没有重绘。", 12, TEXT_2)
     save(img, "regions-overview.png")
 
 
 def render_extended():
-    img = draw_base_window()
-    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    od = ImageDraw.Draw(overlay)
-    od.rounded_rectangle((0, CONTENT_TOP, W, BOTTOM), 0, fill=(5, 7, 10, 55))
-    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    """Annotate the real chat render with base and extension regions."""
+    global W, H
+    source = OUT / "chat-render.png"
+    if not source.exists():
+        raise FileNotFoundError(
+            f"{source} is missing: capture a real DSH chat view first."
+        )
+    img = Image.open(source).convert("RGB")
+    W, H = img.size
     d = ImageDraw.Draw(img, "RGBA")
+    draw_base_regions(d)
 
-    # P1/P2 session panel: the host "环境" card opened from the session header
-    card = (900, 118, 1188, 310)
-    rounded(d, card, 12, fill="#11161d", outline="#2f3743")
-    text(d, (916, 132), "环境", 13, TEXT, True)
-    icon_square(d, (916, 163, 934, 181), "folder", 10, TEXT_3, "#171b22")
-    text(d, (942, 161), "示例项目 · E:\\Workspace\\Demo", 10, TEXT_2)
-    icon_square(d, (916, 199, 934, 217), "arrow", 10, TEXT_3, "#171b22")
-    text(d, (942, 197), "main", 10, TEXT)
-    text(d, (1100, 197), "项目目录", 10, TEXT_3)
-    icon_square(d, (916, 235, 934, 253), "panel", 10, TEXT_3, "#171b22")
-    text(d, (942, 233), "本地变更 · 1 个文件", 10, TEXT_2)
-    text(d, (1090, 233), "+14  −5", 10, GREEN)
-    region_box(d, (894, 112, 1192, 316), "conversation.session-panel「环境」· P1/P2", AMBER, "below", 6)
-
-    # P1 composer
-    region_box(d, (330, 1054, 1170, 1176), "conversation.composer · P1", AMBER, "above", 10)
-    # P1 message actions
-    region_box(d, (360, 528, 700, 574), "conversation.message-actions · P1", AMBER, "above", 10)
-    # P2/P3 sidebar workspaces: only row-level actions are candidates; list itself is fixed
-    region_box(d, (8, 240, 292, 366), "sidebar.workspaces 行内动作 · P2/P3", AMBER, "below", 8)
-    # P3 shell.bottom
-    region_box(d, (0, 1180, W, 1198), "shell.bottom · P3", AMBER, "above", 6)
-    # P3 conversation.hero.options (ghost new-session card)
-    rounded(d, (640, 760, 1160, 930), 14, fill="#121820", outline=LINE_2)
-    text(d, (664, 780), "新会话（示例）", 14, TEXT, True)
-    text(d, (664, 806), "这里展示 New Session 页面的选项行。", 10, TEXT_3)
-    for i, label in enumerate(["示例选项 A", "示例选项 B", "示例选项 C"]):
-        pill(d, (664 + i * 132, 840), label, 10, TEXT_2, "#1b2028")
-    region_box(d, (656, 832, 1080, 866), "conversation.hero.options · P3", AMBER, "below", 6)
+    # P1/P2 session panel: the host "环境" card opened from the session header.
+    region_box(d, (1359, 82, 1671, 294), "conversation.session-panel「环境」· P1/P2", AMBER, "below", 6)
+    # P1 composer.
+    region_box(d, (423, 1104, 1347, 1240), "conversation.composer · P1", AMBER, "above", 10)
+    # P1 message actions.
+    region_box(d, (433, 395, 1331, 439), "conversation.message-actions · P1", AMBER, "above", 10)
+    # P2/P3 sidebar workspaces: only row-level actions are candidates.
+    region_box(d, (4, 260, 276, 390), "sidebar.workspaces 行内动作 · P2/P3", AMBER, "below", 8)
+    # P3 shell.bottom: a full-width host strip, currently empty in the Web profile.
+    region_box(d, (280, 1232, 1680, 1240), "shell.bottom · P3", AMBER, "above", 6)
+    text(d, (330, 520), "彩色虚线：基础布局区域（sidebar.top / sidebar.footer / conversation.header / conversation.viewtabs / rightbar）", 12, TEXT_2)
+    text(d, (330, 548), "橙色虚线：扩展布局区域（composer / message-actions / session-panel / workspaces 行内动作 / shell.bottom）", 12, TEXT_2)
+    text(d, (330, 576), "未在本视图：settings（设置页）· conversation.hero.options（New Session，见独立图 regions-new-session.png）", 12, TEXT_3)
     save(img, "regions-extended.png")
+
+
+def whale(d, cx, cy, color):
+    """Small stylised whale mark for the New Session hero."""
+    d.arc((cx - 22, cy - 12, cx + 8, cy + 14), 190, 350, fill=color, width=3)
+    d.arc((cx - 16, cy - 6, cx + 2, cy + 12), 20, 160, fill=color, width=2)
+    d.line((cx + 6, cy - 2, cx + 18, cy - 14), fill=color, width=3)
+    d.line((cx + 18, cy - 14, cx + 16, cy + 2), fill=color, width=3)
+    d.ellipse((cx - 6, cy - 4, cx - 2, cy), fill=color)
+
+
+def render_new_session():
+    """Annotate the real Web-profile render instead of drawing a second mock."""
+    global W, H
+    source = OUT / "new-session-render.png"
+    if not source.exists():
+        raise FileNotFoundError(
+            f"{source} is missing: capture the real DSH 0.2.3-alpha.2 Web profile first."
+        )
+    img = Image.open(source).convert("RGB")
+    img = img.crop((0, 0, img.width, min(img.height, H)))
+    W, H = img.size
+    d = ImageDraw.Draw(img, "RGBA")
+    # The screenshot already contains all controls; only the two region overlays are added.
+    # Coordinates are measured from the rendered pixels: workspace row 655-675, composer card 687-802.
+    region_box(d, (1222, 654, 1451, 678), "conversation.hero.options · P3", AMBER, "right", 18)
+    region_box(d, (536, 684, 1455, 806), "conversation.composer · P1", AMBER, "below", 18)
+    text(d, (SIDEBAR_W + 16, H - 36),
+         "New Session 实机渲染（DSH 0.2.3-alpha.2，空 profile，深色主题）：不显示会话头、视图 tab 与会话内容。",
+         10, TEXT_3)
+    save(img, "regions-new-session.png")
 
 
 def render_edit_mode():
@@ -524,5 +613,6 @@ def render_architecture():
 if __name__ == "__main__":
     render_overview()
     render_extended()
+    render_new_session()
     render_edit_mode()
     render_architecture()

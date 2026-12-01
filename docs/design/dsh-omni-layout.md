@@ -180,13 +180,13 @@
 
 ## 5A. 设计渲染与 v0.2 管理范围
 
-> 以下图片按 DSH 桌面端 0.2.3-alpha.2 的界面结构重建，不是真实截图；品牌标识、头像、对话、插件、文件与项目名称均为示例。区域框按 `cordis_inspect` 的槽位树对齐，不按截图像素硬描；实际主题、缩放与侧栏宽度会让间距略有差异。
+> 以下图片除标注为「实机渲染」的图外，均按 DSH 桌面端 0.2.3-alpha.2 的界面结构重建，不是真实截图；实机渲染图的会话、工作区与文件内容仍为示例。品牌标识、账号头像、对话、插件、文件与项目名称均为示例。区域框按 `cordis_inspect` 的槽位树对齐，不按截图像素硬描；实际主题、缩放与侧栏宽度会让间距略有差异。助手消息没有头像，也没有角色标签：每条回复以细分隔线开头，动作条是纯图标行（复制、赞、踩、扩展、分支），右侧显示用量与时间。
 
 ### 5A.1 基础布局区域总览
 
 ![基础布局区域总览](./assets/regions-overview.png)
 
-*五个基础布局区域总览：蓝 `sidebar.top`、橙 `sidebar.footer`、绿 `conversation.header`、紫 `conversation.viewtabs`、粉 `rightbar`；主对话区仅作空间参照，界面内容全部为示例。*
+*五个基础布局区域总览（实机渲染 + 区域标注）：蓝 `sidebar.top`、橙 `sidebar.footer`、绿 `conversation.header`、紫 `conversation.viewtabs`、粉 `rightbar`；底图为 DSH 0.2.3-alpha.2 Web profile 的实际聊天界面，只叠加彩色虚线框，界面没有重绘，会话内容为示例。*
 
 ### 5A.2 编辑模式
 
@@ -204,17 +204,17 @@
 
 ![扩展布局区域](./assets/regions-extended.png)
 
-*v0.2 扩展布局区域：在五个基础布局区域之外或区域内部更深一层，按「高频、低风险、可逆」筛出的区域。橙色虚线只是当前版本的分期提示，不代表永久排除；每个区域都必须满足 §50 的准入条件。图中右上角「环境」卡片是 `conversation.session-panel`，只允许整卡显隐与相对位置，卡内事实行只读。*
+*v0.2 扩展布局区域与基础区域参照（实机渲染 + 区域标注）：底图为 DSH 0.2.3-alpha.2 Web profile 的实际聊天界面（1680×1240，深色主题）。彩色虚线框标出五个基础布局区域作为参照；橙色虚线标出本视图可见的扩展区域，按「高频、低风险、可逆」筛出，只叠加区域框，没有重绘界面。橙色虚线只是当前版本的分期提示，不代表永久排除；每个区域都必须满足 §50 的准入条件。图中右上角浮层「环境」卡片是 `conversation.session-panel`，只允许整卡显隐与相对位置，卡内事实行只读；`settings` 不在聊天视图内，`conversation.hero.options` 见 §5A.4.1 的 New Session 独立图。*
 
 | 管理区域 | 宿主槽位 | 优先级 | 可管理内容 | 必须固定 | 主要风险 |
 | --- | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | **P1** | 输入工具行左右控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan | 输入区是高频操作，误隐藏会直接影响发消息；必须提供一键恢复 |
-| `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | **P1** | 单条消息动作、Turn 尾部动作的排序/显隐；含 `deliverables.file.actions` | 复制/重试等宿主基础动作 | 每条消息重复渲染，需按「条目模板」而非单条消息保存 |
+| `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | **P1** | 单条消息动作、Turn 尾部动作的排序/显隐；含 `deliverables.file.actions` | 复制、分支等宿主基础动作；赞/踩由 `message-feedback` 提供 | 每条消息重复渲染，需按「条目模板」而非单条消息保存 |
 | `conversation.session-panel`（「环境」卡片） | 无公开 slot；宿主 `session-panel`（`conversation.session.header.utilities` 的 `session-panel` occupant）内部的「环境」分栏 | **P1/P2** | 整卡显隐与在 `utilities` 内的相对位置；隐藏需二次确认并保留恢复入口；卡内字段只读 | 项目行、检出行、本地变更行、连接行；卡内字段不拆开、不改名、不重排 | 不是独立 slot，只能发现宿主容器；拆内部字段会破坏环境感知，必须整卡管理 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 | 设置分区主体不是 slot，不能整体重排分区 |
 | `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮、行尾非交互图标的排序/显隐；工作区列表本身固定 | 会话标题、当前会话、工作区列表 | 每行重复、随会话列表动态变化，需虚拟化友好 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏的显示/隐藏 | 无（但只有一个占位） | 单占位，多个插件需先有一个聚合者；不适合多条目排序 |
-| `conversation.hero.options` | `conversation.hero.options`（list） | P3 | New Session 行右侧选项的排序/显隐 | 宿主主选项 | 低频、条目少，收益有限 |
+| `conversation.hero.options` | `conversation.hero.options`（list） | P3 | New Session 行右侧选项的排序/显隐 | 新建工作树（当前宿主唯一项） | 低频、条目少，收益有限 |
 
 **不建议纳入**：
 
@@ -224,6 +224,16 @@
 - `contextMenu` 等瞬态浮层：生命周期以毫秒计，无法形成稳定布局。
 
 **管理原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer`、`conversation.message-actions` 与 `conversation.session-panel`，P2 做 `settings` 与 `sidebar.workspaces` 行内动作，P3 只做只读展示或整条显隐。以上七个**扩展布局区域**是 v0.2 的管理内容，不再是纸面候选；实现顺序按 P1 → P2 → P3，但每个区域都必须先通过 §50 的 dry-run 验收。
+
+#### 5A.4.1 New Session 视图
+
+![New Session 区域](./assets/regions-new-session.png)
+
+*New Session（实机渲染 + 区域标注）：宿主隐藏会话头、视图 tab 和会话内容，只保留居中的 hero（鲸鱼标记 +「探索未至之境」+「预览版」）、工作区行与输入卡片。`conversation.hero.options`（P3）位于工作区行右端、右对齐（空 profile 下该槽位为空，安装 Forge 后显示「新建工作树」）；`conversation.composer`（P1）覆盖整张输入卡片。截图来自 DSH 0.2.3-alpha.2 Web profile（空 profile，深色主题），图上只叠加虚线区域框，没有重绘界面。*
+
+![New Session 真实渲染（局部）](./assets/new-session-render-detail.png)
+
+*真实渲染（局部）：以上截图由本机 DSH 0.2.3-alpha.2 Web 前端以空 profile 启动后截取（1718×1390，深色主题；裁取 hero、工作区行与输入卡片），用于校对上方区域框的位置。空 profile 未安装 Forge 等插件，因此没有「新建工作树」；账号未配置模型时输入条右侧显示「请选择模型」。宿主骨架、鲸鱼 hero、工作区行与输入卡片同示意图一致。完整页面见 `new-session-render.png`。*
 
 ### 5A.5 环境卡片的受保护字段
 
