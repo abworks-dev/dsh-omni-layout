@@ -94,7 +94,7 @@
 
 ### 4.1 命名澄清
 
-用户所说的「sidebar header」并不是一个宿主槽位名。DSH 的侧栏顶部由品牌、新会话、面板列表（`sidebar.panellist` 对应的 DOM 列表，如「免费搜索」「更多」）和工作区列表组成，本设计称为 **`sidebar.top`（侧栏顶部区）**，口语可以叫「sidebar header」，但代码与文档统一用 `sidebar.top`。注意：插件入口图标不在 `sidebar.top`，它们在 `sidebar.footer` 的 `sidebar.footer.action`，位于头像/设置上方。
+用户所说的「sidebar header」并不是一个宿主槽位名。DSH 的侧栏顶部由品牌、新会话、面板入口（`sidebar.panellist` 对应的无标题入口行，如「免费搜索」「更多」，位于新会话与工作区之间）和工作区列表组成，本设计称为 **`sidebar.top`（侧栏顶部区）**，口语可以叫「sidebar header」，但代码与文档统一用 `sidebar.top`。注意：插件入口图标不在 `sidebar.top`，它们在 `sidebar.footer` 的 `sidebar.footer.action`，位于头像/设置上方。
 
 用户所说的右上角按钮，也不是一个单独命名的「右上角栏」。它由 `conversation.header` 下的 `conversation.session.header.utilities`（右对齐工具）和 `conversation.session.header.corner`（最右角唯一控件）组成；最右侧那个按钮是**右栏开关**。本设计统称 **`conversation.header`（会话头部区）**，其 `utilities` 子区是「右上角」。
 
@@ -102,7 +102,7 @@
 
 | 区域 ID | 用户说法 | 宿主槽位 | 可编排条目 | 固定锚点 |
 | --- | --- | --- | --- | --- |
-| `sidebar.top` | sidebar header（口语） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`（面板列表）、`sidebar.panellist.actions`（More 行） | 面板列表行（如「免费搜索」「更多」）及其 More 行 | 品牌标记、品牌名、新会话行、工作区列表、面板列表的 More 触发器 |
+| `sidebar.top` | sidebar header（口语） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`（面板入口）、`sidebar.panellist.actions`（More 行） | 面板入口行（如「免费搜索」「更多」，位于新会话下方、工作区上方，无独立分组标题） | 品牌标记、品牌名、新会话行、工作区列表、面板入口的 More 触发器 |
 | `sidebar.footer` | sidebar footer（口语） | `sidebar.footer.action`、`sidebar.settings` | 插件入口图标（`sidebar.footer.action`） | Settings 底座、头像/账号 |
 | `rightbar` | 右侧栏 | `rightbar`、`rightbar.session`、`sidebar.right.pane.tab`、`sidebar.right.pane.tab.title` | 已注册 tab（keyed） | 当前 tab、关闭按钮、右栏开关 |
 | `conversation.header` | 会话头部（含右上角工具） | `conversation.session.header.actions`、`conversation.session.header.utilities`、`conversation.session.header.corner` | `actions`、`utilities` 两段 list | 会话身份、当前模式、`corner` 的右栏开关 |

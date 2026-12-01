@@ -17,18 +17,18 @@
 
 ## 1. 侧栏顶部（`sidebar.top`）
 
-### 1.1 实际结构
+### 1.1 实际结构（按视觉顺序）
 
 ```text
 sidebar（single，整左列）
 ├── sidebar.brand.mark（single，品牌标记；展开时 28px 标记 + 品牌字标）
 ├── sidebar.brand.name（single，仅 expanded，品牌名）
 ├── sidebar.session.action（hoc，新会话行内容）
-├── sidebar.workspaces（single，工作区/会话浏览区；固定区，含
-│   sidebar.workspaces.session.row.action、sidebar.session.row.leading/trailing/hover）
-├── sidebar.panellist（面板列表，如「免费搜索」「更多」；不是 footer 插件入口）
+├── sidebar.panellist（面板入口，如「免费搜索」「更多」；紧接新会话、位于工作区上方；界面上没有独立分组标题）
 │   └── factory: sidebar.panel.icon（每个面板的图标）
-└── sidebar.panellist.actions（list，面板列表「更多」菜单行）
+├── sidebar.panellist.actions（list，面板入口「更多」菜单行）
+└── sidebar.workspaces（single，工作区/会话浏览区；固定区，含
+    sidebar.workspaces.session.row.action、sidebar.session.row.leading/trailing/hover）
 ```
 
 ### 1.2 截图里看到什么
@@ -37,10 +37,9 @@ sidebar（single，整左列）
 
 1. DeepSeek Harness 品牌行；
 2. 「新会话」整行按钮；
-3. 「搜索」「更多」两个紧凑行；
-4. 工作区列表（`sidebar.workspaces`，固定区）；
-5. 「免费搜索」是 `sidebar.panellist` 的示例面板条目；
-6. 「更多」里是 `sidebar.panellist.actions` 的菜单行。
+3. 「免费搜索」：`sidebar.panellist` 的第一个面板入口，无分组标题；
+4. 「更多」：`sidebar.panellist.actions` 的菜单行，同样紧接在新会话下方；
+5. 工作区列表（`sidebar.workspaces`，固定区），位于面板入口之后。
 
 ### 1.3 命名结论
 

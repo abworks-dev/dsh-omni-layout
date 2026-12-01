@@ -187,8 +187,8 @@ def sidebar_top(d):
     rounded(d, (16, 116, 284, 156), 10, fill="#232833", outline="#2b303a")
     text(d, (32, 127), "＋", 16, TEXT_2)
     text(d, (56, 127), "新会话", 15, TEXT, True)
-    # compact rows
-    for i, label in enumerate(["搜索", "更多"]):
+    # global panel entries (sidebar.panellist): directly under New Session, no section heading
+    for i, label in enumerate(["免费搜索", "更多"]):
         y = 174 + i * 30
         icon_square(d, (20, y - 2, 40, y + 18), "search" if i == 0 else "more", 11, TEXT_3, "#171b22")
         text(d, (48, y), label, 13, TEXT_2)
@@ -207,15 +207,6 @@ def sidebar_top(d):
             rounded(d, (12, y, 288, y + 30), 8, fill="#202632")
         d.ellipse((24, y + 11, 30, y + 17), fill=BLUE if active else TEXT_3)
         text(d, (42, y + 6), label, 12, TEXT if active else TEXT_2)
-    d.line((16, 392, 284, 392), fill=LINE, width=1)
-    text(d, (20, 406), "面板列表", 11, TEXT_3, True)
-    rows = ["免费搜索", "更多"]
-    for i, label in enumerate(rows):
-        y = 430 + i * 35
-        if i == 0:
-            rounded(d, (12, y - 4, 288, y + 27), 8, fill="#1e242e")
-        icon_square(d, (22, y, 40, y + 18), "search" if i == 0 else "more", 10, BLUE if i == 0 else TEXT_3, "#1a1f27")
-        text(d, (50, y + 1), label, 12, TEXT if i == 0 else TEXT_2)
 
 
 def sidebar_footer(d):
@@ -358,7 +349,7 @@ def save(img, name):
 def render_overview():
     img = draw_base_window()
     d = ImageDraw.Draw(img, "RGBA")
-    region_box(d, (8, 70, 292, 500), "sidebar.top", BLUE, "above")
+    region_box(d, (8, 70, 292, 392), "sidebar.top", BLUE, "above")
     region_box(d, (8, 1046, 292, 1192), "sidebar.footer", ORANGE, "above")
     region_box(d, (308, 70, 1192, 142), "conversation.header", GREEN, "above")
     region_box(d, (308, 150, 1192, 202), "conversation.viewtabs", PURPLE, "below")
