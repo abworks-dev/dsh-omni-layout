@@ -401,27 +401,36 @@ def save(img, name):
     print(f"wrote {path} ({path.stat().st_size} bytes)")
 
 
-def draw_base_regions(d):
-    """The five base regions, measured on the real chat render."""
-    region_box(d, (4, 4, 276, 232), "sidebar.top · 基础", BLUE, "below", 8, (150, 206))
-    region_box(d, (4, 1090, 276, 1236), "sidebar.footer · 基础", ORANGE, "above", 8, (6, 1064))
-    region_box(d, (284, 4, 1361, 74), "conversation.header · 基础", GREEN, "below", 8, (620, 4))
-    region_box(d, (284, 76, 1361, 116), "conversation.viewtabs · 基础", PURPLE, "below", 8, (620, 54))
-    region_box(d, (1365, 4, 1668, 1236), "rightbar · 基础", PINK, "above", 4, (1372, 4))
+def draw_base_regions(d, rightbar_box=None):
+    """The five base regions, measured on the real chat render.
+
+    ``rightbar_box`` is the rect of the open rightbar when the capture shows it;
+    when the rightbar is collapsed, pass ``None`` and no box is drawn.
+    """
+    # DSH sidebar: top spans everything above the fixed footer strip.
+    region_box(d, (4, 4, 276, 1194), "sidebar.top · 基础", BLUE, "below", 8, (8, 1120))
+    region_box(d, (4, 1194, 276, 1234), "sidebar.footer · 基础", ORANGE, "above", 8, (8, 1168))
+    # Header: title row only; view tabs are a separate region below it.
+    chat_right = rightbar_box[0] if rightbar_box else 1676
+    region_box(d, (280, 0, chat_right, 40), "conversation.header · 基础", GREEN, "below", 8, (640, 5))
+    region_box(d, (280, 40, chat_right, 76), "conversation.viewtabs · 基础", PURPLE, "below", 8, (640, 49))
+    if rightbar_box:
+        region_box(d, rightbar_box, "rightbar · 基础", PINK, "above", 4, (1240, 5))
 
 
 def render_overview():
     """Annotate the real chat render with the five base regions."""
     global W, H
-    source = OUT / "chat-render.png"
+    source = OUT / "chat-render-rightbar.png"
     if not source.exists():
         raise FileNotFoundError(
-            f"{source} is missing: capture a real DSH chat view first."
+            f"{source} is missing: capture a real DSH chat view with the rightbar open."
         )
     img = Image.open(source).convert("RGB")
     W, H = img.size
     d = ImageDraw.Draw(img, "RGBA")
-    draw_base_regions(d)
+    # Rightbar open: it takes the right column; chat header is 280..924.
+    draw_base_regions(d, (924, 0, 1676, 1240))
     text(d, (330, 510), "基础布局区域总览（实机渲染 + 区域标注）：彩色虚线框只表示区域边界，界面没有重绘。", 12, TEXT_2)
     save(img, "regions-overview.png")
 
@@ -429,29 +438,30 @@ def render_overview():
 def render_extended():
     """Annotate the real chat render with base and extension regions."""
     global W, H
-    source = OUT / "chat-render.png"
+    source = OUT / "chat-render-panel.png"
     if not source.exists():
         raise FileNotFoundError(
-            f"{source} is missing: capture a real DSH chat view first."
+            f"{source} is missing: capture a real DSH chat view with the rightbar and session panel open."
         )
     img = Image.open(source).convert("RGB")
     W, H = img.size
     d = ImageDraw.Draw(img, "RGBA")
-    draw_base_regions(d)
+    # Rightbar open: chat header is 280..924; rightbar occupies 924..1676.
+    draw_base_regions(d, (924, 0, 1676, 1240))
 
     # P1/P2 session panel: the host "环境" card opened from the session header.
-    region_box(d, (1359, 82, 1671, 294), "conversation.session-panel「环境」· P1/P2", AMBER, "below", 6)
-    # P1 composer.
-    region_box(d, (423, 1104, 1347, 1240), "conversation.composer · P1", AMBER, "above", 10)
-    # P1 message actions.
-    region_box(d, (433, 395, 1331, 439), "conversation.message-actions · P1", AMBER, "above", 10)
+    region_box(d, (629, 88, 909, 288), "conversation.session-panel（环境）· P1/P2", AMBER, "below", 6, (629, 292))
+    # P1 composer: composer root measured at x280 y1110 w637 h130.
+    region_box(d, (280, 1110, 917, 1240), "conversation.composer · P1", AMBER, "above", 10, (300, 1086))
+    # P1 message actions: assistant action strip measured at x306 y405 w579 h28.
+    region_box(d, (300, 405, 891, 433), "conversation.message-actions · P1", AMBER, "below", 10, (306, 437))
     # P2/P3 sidebar workspaces: only row-level actions are candidates.
-    region_box(d, (4, 260, 276, 390), "sidebar.workspaces 行内动作 · P2/P3", AMBER, "below", 8)
+    region_box(d, (4, 332, 276, 372), "sidebar.workspaces 行内动作 · P2/P3", AMBER, "below", 8, (8, 376))
     # P3 shell.bottom: a full-width host strip, currently empty in the Web profile.
-    region_box(d, (280, 1232, 1680, 1240), "shell.bottom · P3", AMBER, "above", 6)
-    text(d, (330, 520), "彩色虚线：基础布局区域（sidebar.top / sidebar.footer / conversation.header / conversation.viewtabs / rightbar）", 12, TEXT_2)
-    text(d, (330, 548), "橙色虚线：扩展布局区域（composer / message-actions / session-panel / workspaces 行内动作 / shell.bottom）", 12, TEXT_2)
-    text(d, (330, 576), "未在本视图：settings（设置页）· conversation.hero.options（New Session，见独立图 regions-new-session.png）", 12, TEXT_3)
+    region_box(d, (0, 1232, 1676, 1240), "shell.bottom · P3", AMBER, "above", 6, (1100, 1206))
+    text(d, (300, 520), "彩色虚线：基础布局区域", 12, TEXT_2)
+    text(d, (300, 548), "橙色虚线：扩展布局区域（composer / message-actions / session-panel / workspaces / shell.bottom）", 12, TEXT_2)
+    text(d, (300, 576), "settings 与 conversation.hero.options 见独立图 regions-new-session.png", 12, TEXT_3)
     save(img, "regions-extended.png")
 
 
