@@ -457,11 +457,12 @@ def render_extended():
     region_box(d, (300, 405, 891, 433), "conversation.message-actions · P1", AMBER, "below", 10, (306, 437))
     # P2/P3 sidebar workspaces: only row-level actions are candidates.
     region_box(d, (4, 332, 276, 372), "sidebar.workspaces 行内动作 · P2/P3", AMBER, "below", 8, (8, 376))
-    # P3 shell.bottom: a full-width host strip, currently empty in the Web profile.
-    region_box(d, (0, 1232, 1676, 1240), "shell.bottom · P3", AMBER, "above", 6, (1100, 1206))
+    # P3 shell.bottom: a full-width row below all three columns. It is an
+    # empty single slot in this capture, so its measured height is 0; drawing
+    # a visible box would invent height that the real frame does not have.
     text(d, (300, 520), "彩色虚线：基础布局区域", 12, TEXT_2)
-    text(d, (300, 548), "橙色虚线：扩展布局区域（composer / message-actions / session-panel / workspaces / shell.bottom）", 12, TEXT_2)
-    text(d, (300, 576), "settings 与 conversation.hero.options 见独立图 regions-new-session.png", 12, TEXT_3)
+    text(d, (300, 548), "橙色虚线：扩展布局区域（composer / message-actions / session-panel / workspaces）", 12, TEXT_2)
+    text(d, (300, 576), "P3 shell.bottom：空占位（高度 0）不画框；settings / hero.options 见独立图", 12, TEXT_3)
     save(img, "regions-extended.png")
 
 
