@@ -110,7 +110,7 @@
 
 > 右侧栏的 tab 条没有公开 list 槽：`sidebar.right.pane.tab` 是 keyed，key 由右栏宿主（本机为 `dsh-better-sidebar`）分发。详见 [region-map.md](./region-map.md)。
 >
-> 以上是 v1 的核心五区（Tier A 稳定区）。v0.2 另外把 `conversation.composer`、`conversation.message-actions`、`conversation.session-panel`、`settings`、`sidebar.workspaces` 行内动作、`shell.bottom`、`conversation.hero.options` 七个区域纳入**同一管理范围**：它们与核心区使用同一套编辑器、布局文档、撤销与导入导出，但兼容等级是 Tier B（适配器区），晋升条件见 [§5A.6](#5a6-核心区与扩展区不是永久等级)。完整清单、优先级和固定边界见 [§5A.4](#5a4-v02-管理范围从五区到更多区域)。
+> 以上是 v1 的五个**基础布局区域（Base Regions）**。v0.2 另外把 `conversation.composer`、`conversation.message-actions`、`conversation.session-panel`、`settings`、`sidebar.workspaces` 行内动作、`shell.bottom`、`conversation.hero.options` 七个**扩展布局区域（Extension Regions）**纳入**同一管理范围**：它们与基础布局区域使用同一套编辑器、布局文档、撤销与导入导出，但兼容等级是 Extension（适配器级），晋升条件见 [§5A.6](#5a6-基础布局区域与扩展布局区域不是永久等级)。完整清单、优先级和固定边界见 [§5A.4](#5a4-v02-管理范围从五区到更多区域)。
 
 ### 4.3 区域不是「任意容器」
 
@@ -159,7 +159,7 @@
 - `sidebar.top`：0–19 账号/身份，20–39 会话/数据，40+ 设备/连接；
 - `sidebar.footer`：沿用 §20 的 0–19 / 20–39 / 40+；
 - `conversation.header`：0–19 会话级、20–39 全局工具、40+ 插件扩展；
-- `conversation.viewtabs`：0–19 核心视图、20–39 数据视图、40+ 插件视图；
+- `conversation.viewtabs`：0–19 基础视图、20–39 数据视图、40+ 插件视图；
 - `rightbar`：0–19 文件/编辑、20–39 变更/任务、40+ 插件 tab。
 
 用户拖动后的顺序是**绝对顺序**，优先于任何默认 order；新条目按「同档末尾」插入，不打断用户已排好的顺序。
@@ -182,11 +182,11 @@
 
 > 以下图片按 DSH 桌面端 0.2.3-alpha.2 的界面结构重建，不是真实截图；品牌标识、头像、对话、插件、文件与项目名称均为示例。区域框按 `cordis_inspect` 的槽位树对齐，不按截图像素硬描；实际主题、缩放与侧栏宽度会让间距略有差异。
 
-### 5A.1 五区域总览
+### 5A.1 基础布局区域总览
 
-![五区域总览](./assets/regions-overview.png)
+![基础布局区域总览](./assets/regions-overview.png)
 
-*五个核心区域总览：蓝 `sidebar.top`、橙 `sidebar.footer`、绿 `conversation.header`、紫 `conversation.viewtabs`、粉 `rightbar`；主对话区仅作空间参照，界面内容全部为示例。*
+*五个基础布局区域总览：蓝 `sidebar.top`、橙 `sidebar.footer`、绿 `conversation.header`、紫 `conversation.viewtabs`、粉 `rightbar`；主对话区仅作空间参照，界面内容全部为示例。*
 
 ### 5A.2 编辑模式
 
@@ -200,11 +200,11 @@
 
 *运行时架构：发现层（声明属性 → 槽位注册表 → 右栏服务 → DOM 推断 → 人工登记）、五区域适配器、`dsh.layout/v1` 存储、编辑 UI 与上游提案助手。*
 
-### 5A.4 v0.2 管理范围：从五区到更多区域
+### 5A.4 扩展布局区域（v0.2）：从五区到更多区域
 
-![扩展管理区域](./assets/regions-extended.png)
+![扩展布局区域](./assets/regions-extended.png)
 
-*v0.2 管理区域：在五区之外或区域内部更深一层，按「高频、低风险、可逆」筛出的区域。橙色虚线只是当前版本的分期提示，不代表永久排除；每个区域都必须满足 §50 的准入条件。图中右上角「环境」卡片是 `conversation.session-panel`，只允许整卡显隐与相对位置，卡内事实行只读。*
+*v0.2 扩展布局区域：在五个基础布局区域之外或区域内部更深一层，按「高频、低风险、可逆」筛出的区域。橙色虚线只是当前版本的分期提示，不代表永久排除；每个区域都必须满足 §50 的准入条件。图中右上角「环境」卡片是 `conversation.session-panel`，只允许整卡显隐与相对位置，卡内事实行只读。*
 
 | 管理区域 | 宿主槽位 | 优先级 | 可管理内容 | 必须固定 | 主要风险 |
 | --- | --- | --- | --- | --- | --- |
@@ -223,7 +223,7 @@
 - `root` / `main`：宿主框架本身，不属于任何插件；
 - `contextMenu` 等瞬态浮层：生命周期以毫秒计，无法形成稳定布局。
 
-**管理原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer`、`conversation.message-actions` 与 `conversation.session-panel`，P2 做 `settings` 与 `sidebar.workspaces` 行内动作，P3 只做只读展示或整条显隐。以上七个区域是 v0.2 的管理内容，不再是纸面候选；实现顺序按 P1 → P2 → P3，但每个区域都必须先通过 §50 的 dry-run 验收。
+**管理原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer`、`conversation.message-actions` 与 `conversation.session-panel`，P2 做 `settings` 与 `sidebar.workspaces` 行内动作，P3 只做只读展示或整条显隐。以上七个**扩展布局区域**是 v0.2 的管理内容，不再是纸面候选；实现顺序按 P1 → P2 → P3，但每个区域都必须先通过 §50 的 dry-run 验收。
 
 ### 5A.5 环境卡片的受保护字段
 
@@ -245,14 +245,14 @@
 4. 宿主升级导致字段结构变化时，适配器先降级为只读并报告，不得按类名猜测隐藏或重排字段。
 5. 如果未来宿主把「环境」拆成公开 slot，受保护字段表随之升级为条目级契约；在此之前，**整卡管理是上限**。
 
-### 5A.6 核心区与扩展区不是永久等级
+### 5A.6 基础布局区域与扩展布局区域不是永久等级
 
 **可以。** 但需要把两个概念分开：
 
-- **管理范围**：v1 五区和 v0.2 七区都是核心管理内容，使用同一套编辑器、布局文档、撤销/重做、预设与导入导出；扩展区不是「次要功能」。
-- **兼容等级**：核心区（Tier A）是稳定性承诺，扩展区（Tier B）是适配器承诺。Tier B 的区域能力可以做到和 Tier A 一样完整，但宿主升级时允许先降级为只读或整区显隐，等适配器跟上后再恢复；Tier A 不允许这种降级。
+- **管理范围**：v1 的五个基础布局区域（Base Regions）和 v0.2 的七个扩展布局区域（Extension Regions）都是管理内容，使用同一套编辑器、布局文档、撤销/重做、预设与导入导出；扩展布局区域不是「次要功能」。
+- **兼容等级**：基础布局区域（`tier: "base"`）是稳定性承诺，扩展布局区域（`tier: "extension"`）是适配器承诺。扩展布局区域的能力可以做到和基础布局区域一样完整，但宿主升级时允许先降级为只读或整区显隐，等适配器跟上后再恢复；基础布局区域不允许这种降级。
 
-因此「核心区」不是产品权重，而是**跨版本稳定性的契约**。扩展区晋升为 Tier A 需要同时满足：
+因此「基础布局区域」不是产品权重，而是**跨版本稳定性的契约**。扩展布局区域晋升为基础布局区域需要同时满足：
 
 1. 有公开的 list/keyed 槽位或稳定注册 API，不能只靠 DOM 推断；
 2. 同一父节点内可逆重排，所有可编排条目都有稳定键；
@@ -262,15 +262,15 @@
 
 | 区域 | 当前等级 | 晋升判断 | 主要缺口 |
 | --- | --- | --- | --- |
-| `conversation.composer` | Tier B | **Tier A 候选** | 输入区是宿主私有组合结构，需要公开子列表与稳定键 |
-| `conversation.message-actions` | Tier B | **Tier A 候选** | 每条消息重复渲染，需要模板级稳定键 |
-| `conversation.session-panel` | Tier B | 保持 Tier B（整卡） | 无公开 slot，只能 DOM 锚定 |
-| `settings` | Tier B | 部分候选（导航/头部动作） | 设置主体不是 slot，不能整体重排 |
-| `sidebar.workspaces` 行内动作 | Tier B | 保持 Tier B（行内） | 每行重复、随会话列表动态变化，需虚拟化友好 |
-| `shell.bottom` | Tier C | 不晋升 | single 单占位，无法做多条目排序 |
-| `conversation.hero.options` | Tier B | 低优先候选 | 条目少、需求弱，先只读 |
+| `conversation.composer` | `extension` | **`base` 候选** | 输入区是宿主私有组合结构，需要公开子列表与稳定键 |
+| `conversation.message-actions` | `extension` | **`base` 候选** | 每条消息重复渲染，需要模板级稳定键 |
+| `conversation.session-panel` | `extension` | 保持 `extension`（整卡） | 无公开 slot，只能 DOM 锚定 |
+| `settings` | `extension` | 部分候选（导航/头部动作） | 设置主体不是 slot，不能整体重排 |
+| `sidebar.workspaces` 行内动作 | `extension` | 保持 `extension`（行内） | 每行重复、随会话列表动态变化，需虚拟化友好 |
+| `shell.bottom` | `extension`（整条） | 不晋升 | single 单占位，无法做多条目排序 |
+| `conversation.hero.options` | `extension` | 低优先候选 | 条目少、需求弱，先只读 |
 
-> 如果你希望产品语义上「全是核心区」，建议把 Tier A 改称**稳定区**，把 Tier B 改称**核心管理区（适配级）**；这样七个扩展区也是核心管理内容，但工程上仍保留稳定性的差异。是否采用这套命名，是不影响实现的文案选择。
+> 命名依据：官方 DSH 把布局叫「应用布局（App Layout）」，把区域里的可占位置叫「布局席位（layout seat）」。本设计用**基础布局区域（Base Regions）**和**扩展布局区域（Extension Regions）**描述管理范围，用 `tier: "base" | "extension"` 作为工程字段；`tier` 不是产品权重，也不影响两者使用同一套编辑器。
 
 ---
 
@@ -416,6 +416,7 @@ dsh-omni-layout/
 /**
  * @typedef {Object} RegionAdapter
  * @property {string} id
+ * @property {'base'|'extension'} tier  // 基础布局区域或扩展布局区域
  * @property {string[]} slots           // 该区域依赖的宿主槽位
  * @property {() => Entry[]} discover   // 返回可管理条目
  * @property {() => Anchor[]} anchors    // 固定锚点

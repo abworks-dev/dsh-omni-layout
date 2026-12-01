@@ -1,12 +1,12 @@
 # dsh-omni-layout
 
-> 多区域布局管理器，让 DSH 各处的第三方插件 UI 使用同一套排序、显隐、收纳和布局保存规则。
+> DSH 应用布局的席位编排器，管理基础布局与扩展布局中的席位顺序、显隐和预设。
 
-`dsh-omni-layout` 是 [dsh-plugin-ui-conventions](https://github.com/abworks-dev/dsh-plugin-ui-conventions) 社区约定 §50 的第一个参考实现。它管理的是**区域**，不是整页任意 DOM：每个区域只允许约定内的操作，区域边界、固定锚点和宿主容器都不被改造。
+`dsh-omni-layout` 是 [dsh-plugin-ui-conventions](https://github.com/abworks-dev/dsh-plugin-ui-conventions) 社区约定 §50 的第一个参考实现。它管理的是**布局席位（layout seat）**，不是整页任意 DOM：每个区域只允许约定内的操作，区域边界、固定锚点和宿主容器都不被改造。
 
 ## 管理范围
 
-### 核心五区（v1）
+### 基础布局区域（Base Regions，v1）
 
 | 区域 ID | 用户看到的位置 | 典型内容 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 
 固定锚点不参与编辑：品牌、设置入口、当前会话标签、右栏开关本身、宿主 Modal 和输入框都不允许被隐藏或搬走。
 
-### v0.2 扩展管理区域
+### 扩展布局区域（Extension Regions，v0.2）
 
 | 区域 ID | 位置 | 优先级 | 可管理内容 |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@
 | `shell.bottom` | 三栏下方全宽条 | P3 | 整条显隐 |
 | `conversation.hero.options` | New Session 行右侧 | P3 | 选项排序/显隐 |
 
-七个扩展区域与核心五区同属**管理范围**，使用同一套编辑器、布局文档、撤销与导入导出；区别是兼容等级为 **Tier B（适配器区）**，不是次要功能。晋升为 Tier A 的条件见[设计稿 §5A.6](docs/design/dsh-omni-layout.md#5a6-核心区与扩展区不是永久等级)；环境卡片的受保护字段见[设计稿 §5A.5](docs/design/dsh-omni-layout.md#5a5-环境卡片的受保护字段)。
+七个扩展布局区域与五个基础布局区域同属**管理范围**，使用同一套编辑器、布局文档、撤销与导入导出；区别是兼容等级为 **Extension（适配器级）**，不是次要功能。扩展布局区域晋升为 Base 的条件见[设计稿 §5A.6](docs/design/dsh-omni-layout.md#5a6-基础布局区域与扩展布局区域不是永久等级)；环境卡片的受保护字段见[设计稿 §5A.5](docs/design/dsh-omni-layout.md#5a5-环境卡片的受保护字段)。
 
 ## 设计文档
 
@@ -43,13 +43,13 @@
 
 > 以下为按 DSH 桌面端界面结构重建的示意图，不是真实截图；界面内容全部为示例。
 
-![五区域总览](docs/design/assets/regions-overview.png)
+![基础布局区域总览](docs/design/assets/regions-overview.png)
 
-*五区域总览：`sidebar.top`、`sidebar.footer`、`conversation.header`、`conversation.viewtabs`、`rightbar`。*
+*基础布局区域总览：`sidebar.top`、`sidebar.footer`、`conversation.header`、`conversation.viewtabs`、`rightbar`。*
 
-![扩展管理区域](docs/design/assets/regions-extended.png)
+![扩展布局区域](docs/design/assets/regions-extended.png)
 
-*v0.2 扩展管理区域：P1 `conversation.composer` / `conversation.message-actions` / `conversation.session-panel`，P2 `settings` / `sidebar.workspaces`，P3 `shell.bottom` / `conversation.hero.options`。*
+*v0.2 扩展布局区域：P1 `conversation.composer` / `conversation.message-actions` / `conversation.session-panel`，P2 `settings` / `sidebar.workspaces`，P3 `shell.bottom` / `conversation.hero.options`。*
 
 ## 当前状态
 
@@ -57,7 +57,7 @@
 
 ## 版本与阶段
 
-v1 先实现核心五区；v0.2 按上表把七个扩展区域分批接入。每个区域先通过 §50 的准入条件和 dry-run 验收，详见[设计稿 §5A](docs/design/dsh-omni-layout.md#5a-设计渲染与-v02-管理范围)。
+v1 先实现五个基础布局区域；v0.2 按上表把七个扩展布局区域分批接入。每个区域先通过 §50 的准入条件和 dry-run 验收，详见[设计稿 §5A](docs/design/dsh-omni-layout.md#5a-设计渲染与-v02-管理范围)。
 
 ## 开发
 

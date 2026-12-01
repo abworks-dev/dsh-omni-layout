@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 
+import { BASE_REGIONS, EXTENSION_REGIONS, REGIONS } from '../lib/client.js'
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
@@ -25,5 +27,16 @@ test('runtime files exist', () => {
 test('design documents are present', () => {
   for (const file of ['docs/design/dsh-omni-layout.md', 'docs/design/dsh-omni-layout-appendix.md', 'docs/design/region-map.md']) {
     assert.ok(existsSync(join(root, file)), `${file} should exist`)
+  }
+})
+
+test('regions use base/extension tiers', () => {
+  assert.equal(BASE_REGIONS.length, 5)
+  assert.equal(EXTENSION_REGIONS.length, 7)
+  assert.deepEqual(REGIONS.map((region) => region.id), [...BASE_REGIONS, ...EXTENSION_REGIONS])
+
+  for (const region of REGIONS) {
+    const expectedTier = BASE_REGIONS.includes(region.id) ? 'base' : 'extension'
+    assert.equal(region.tier, expectedTier, `${region.id} should be tier ${expectedTier}`)
   }
 })

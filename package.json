@@ -1,7 +1,7 @@
 {
   "name": "dsh-omni-layout",
   "version": "0.1.0",
-  "description": "Multi-region layout manager for DeepSeek Harness: reorder, hide and arrange plugin UI across the sidebar, header, rightbar and conversation view tabs.",
+  "description": "App Layout seat orchestrator for DeepSeek Harness: manage seat order, visibility and presets across Base and Extension layout regions.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -37,7 +37,7 @@
   "dshhub": {
     "schemaVersion": 1,
     "displayName": "Omni Layout",
-    "summary": "统一管理 DSH 各区域的第三方插件 UI 布局：排序、显隐、收纳与布局导入导出。",
+    "summary": "DSH 应用布局的席位编排器：统一管理基础布局与扩展布局中的席位排序、显隐、收纳与预设导入导出。",
     "categories": [
       "Web UI",
       "布局",
@@ -74,6 +74,8 @@
     "client-plugin",
     "ui",
     "layout",
+    "app-layout",
+    "layout-seat",
     "sidebar",
     "workspace",
     "omnilayout"
