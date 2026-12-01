@@ -94,19 +94,19 @@
 
 ### 4.1 命名澄清
 
-用户在截图里说的「sidebar header」并不是一个宿主槽位名。DSH 的侧栏顶部是由多个槽位组成的：`sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.panellist`（面板列表）和 `sidebar.panellist.actions`（More 菜单）。本设计把它称为 **`sidebar.top`（侧栏顶部区）**，口语可以叫「sidebar header」，但代码与文档统一用 `sidebar.top`。
+用户所说的「sidebar header」并不是一个宿主槽位名。DSH 的侧栏顶部是由多个槽位组成的：`sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.panellist`（面板列表）和 `sidebar.panellist.actions`（More 菜单）。本设计把它称为 **`sidebar.top`（侧栏顶部区）**，口语可以叫「sidebar header」，但代码与文档统一用 `sidebar.top`。
 
-图3 的右上角按钮，也不是一个单独命名的「右上角栏」。它由 `conversation.header` 下的 `conversation.session.header.utilities`（右对齐工具）和 `conversation.session.header.corner`（最右角唯一控件）组成；最右侧那个按钮是**右栏开关**。本设计统称 **`conversation.header`（会话头部区）**，其 `utilities` 子区是「右上角」。
+用户所说的右上角按钮，也不是一个单独命名的「右上角栏」。它由 `conversation.header` 下的 `conversation.session.header.utilities`（右对齐工具）和 `conversation.session.header.corner`（最右角唯一控件）组成；最右侧那个按钮是**右栏开关**。本设计统称 **`conversation.header`（会话头部区）**，其 `utilities` 子区是「右上角」。
 
 ### 4.2 区域表
 
 | 区域 ID | 用户说法 | 宿主槽位 | 可编排条目 | 固定锚点 |
 | --- | --- | --- | --- | --- |
-| `sidebar.top` | sidebar header / 图1 | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.panellist`、`sidebar.panellist.actions` | 面板列表行（`sidebar.panellist`）及其 More 行 | 品牌标记、品牌名、新会话行、Settings 入口 |
-| `sidebar.footer` | sidebar footer / 图2 | `sidebar.footer.action`、`sidebar.settings` | footer 动作按钮（`sidebar.footer.action`） | Settings 底座、头像/账号 |
+| `sidebar.top` | sidebar header（口语） | `sidebar.brand.mark`、`sidebar.brand.name`、`sidebar.session.action`、`sidebar.workspaces`、`sidebar.panellist`、`sidebar.panellist.actions` | 面板列表行（`sidebar.panellist`）及其 More 行 | 品牌标记、品牌名、新会话行、工作区列表、Settings 入口 |
+| `sidebar.footer` | sidebar footer（口语） | `sidebar.footer.action`、`sidebar.settings` | footer 动作按钮（`sidebar.footer.action`） | Settings 底座、头像/账号 |
 | `rightbar` | 右侧栏 | `rightbar`、`rightbar.session`、`sidebar.right.pane.tab`、`sidebar.right.pane.tab.title` | 已注册 tab（keyed） | 当前 tab、关闭按钮、右栏开关 |
-| `conversation.header` | 图3 右上角 + 图4 标题右侧 | `conversation.session.header.actions`、`conversation.session.header.utilities`、`conversation.session.header.corner` | `actions`、`utilities` 两段 list | 会话身份、当前模式、`corner` 的右栏开关 |
-| `conversation.viewtabs` | 图4 下侧 tabbar | `conversation.view`（注册表） + `conversation.session.header.views.actions`（More 行） | View tab 顺序与显隐 | 当前 View、宿主保留的 `chat` |
+| `conversation.header` | 会话头部（含右上角工具） | `conversation.session.header.actions`、`conversation.session.header.utilities`、`conversation.session.header.corner` | `actions`、`utilities` 两段 list | 会话身份、当前模式、`corner` 的右栏开关 |
+| `conversation.viewtabs` | 会话下侧 tabbar | `conversation.view`（注册表） + `conversation.session.header.views.actions`（More 行） | View tab 顺序与显隐 | 当前 View、宿主保留的 `chat` |
 
 > 右侧栏的 tab 条没有公开 list 槽：`sidebar.right.pane.tab` 是 keyed，key 由右栏宿主（本机为 `dsh-better-sidebar`）分发。详见 [region-map.md](./region-map.md)。
 
@@ -178,36 +178,38 @@
 
 ## 5A. 设计渲染与扩展候选（v0.2）
 
+> 以下图片按 DSH 桌面端 0.2.3-alpha.2 的界面结构重建，不是真实截图；品牌标识、头像、对话、插件、文件与项目名称均为示例。区域框按 `cordis_inspect` 的槽位树对齐，不按截图像素硬描；实际主题、缩放与侧栏宽度会让间距略有差异。
+
 ### 5A.1 五区域总览
 
 ![五区域总览](./assets/regions-overview.png)
 
-*图 1：五个核心区域。蓝 `sidebar.top`、橙 `sidebar.footer`、绿 `conversation.header`、紫 `conversation.viewtabs`、粉 `rightbar`；右侧栏与主对话区仅作空间参照。*
+*五个核心区域总览：蓝 `sidebar.top`、橙 `sidebar.footer`、绿 `conversation.header`、紫 `conversation.viewtabs`、粉 `rightbar`；主对话区仅作空间参照，界面内容全部为示例。*
 
 ### 5A.2 编辑模式
 
 ![侧栏顶部编辑模式](./assets/edit-mode.png)
 
-*图 2：`sidebar.top` 的编辑态。左侧是拖拽手柄与显隐复选框；固定锚点（品牌、Settings、当前 tab）灰显上锁；隐藏项进入底部抽屉，拖完即保存、可撤销。*
+*`sidebar.top` 编辑态：左侧是拖拽手柄与显隐复选框；固定锚点（品牌、工作区列表、Settings、当前 tab）灰显上锁；隐藏项进入底部抽屉，拖完即保存、可撤销。*
 
 ### 5A.3 运行时架构
 
 ![运行时架构](./assets/runtime-architecture.png)
 
-*图 3：发现层（声明属性 → 槽位注册表 → 右栏服务 → DOM 推断 → 人工登记）、五区域适配器、`dsh.layout/v1` 存储、编辑 UI 与上游提案助手。*
+*运行时架构：发现层（声明属性 → 槽位注册表 → 右栏服务 → DOM 推断 → 人工登记）、五区域适配器、`dsh.layout/v1` 存储、编辑 UI 与上游提案助手。*
 
-### 5A.4 扩展候选：从五区到八区
+### 5A.4 扩展候选：从五区到更多区域
 
 ![扩展候选区域](./assets/regions-extended.png)
 
-*图 4：在五区之外，按「高频、低风险、可逆」筛出的候选区域。橙色虚线为候选框，不代表 v1 必须全部实现。*
+*扩展候选区域：在五区之外或区域内部更深一层，按「高频、低风险、可逆」筛出的候选区域。橙色虚线为候选框，不代表 v1 必须全部实现。*
 
 | 候选区域 | 宿主槽位 | 优先级 | 可管理内容 | 必须固定 | 主要风险 |
 | --- | --- | --- | --- | --- | --- |
 | `conversation.composer` | `conversation.composer.bar` → `conversation.input.left` / `right` / `dock` | **P1** | 输入工具行左右控件、输入卡片下方环境条目的排序/显隐 | 编辑器、发送、附件、权限、Plan | 输入区是高频操作，误隐藏会直接影响发消息；必须提供一键恢复 |
 | `conversation.message-actions` | `conversation.chat.assistant-actions`、`conversation.chat.turnTail` | **P1** | 单条消息动作、Turn 尾部动作的排序/显隐；含 `deliverables.file.actions` | 复制/重试等宿主基础动作 | 每条消息重复渲染，需按「条目模板」而非单条消息保存 |
 | `settings` | `settings.section.icon`、`settings.action` | P2 | 设置导航图标、设置内容列头部动作的排序/显隐 | Close、设置内容主体 | 设置分区主体不是 slot，不能整体重排分区 |
-| `sidebar.workspaces` | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 会话行 hover 按钮、行尾非交互图标的排序/显隐 | 会话标题、当前会话 | 每行重复、随会话列表动态变化，需虚拟化友好 |
+| `sidebar.workspaces` 行内动作 | `sidebar.workspaces.session.row.action`、`sidebar.session.row.trailing` | P2/P3 | 仅会话行 hover 按钮、行尾非交互图标的排序/显隐；工作区列表本身固定 | 会话标题、当前会话、工作区列表 | 每行重复、随会话列表动态变化，需虚拟化友好 |
 | `shell.bottom` | `shell.bottom`（single） | P3 | 整条全局状态栏的显示/隐藏 | 无（但只有一个占位） | 单占位，多个插件需先有一个聚合者；不适合多条目排序 |
 | `conversation.hero.options` | `conversation.hero.options`（list） | P3 | New Session 行右侧选项的排序/显隐 | 宿主主选项 | 低频、条目少，收益有限 |
 
@@ -218,7 +220,7 @@
 - `root` / `main`：宿主框架本身，不属于任何插件；
 - `contextMenu` 等瞬态浮层：生命周期以毫秒计，无法形成稳定布局。
 
-**扩展原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer` 与 `conversation.message-actions`，P2 做 `settings` 与 `sidebar.workspaces`，P3 只做只读展示或整条显隐。
+**扩展原则**：先满足「同一父节点内可逆重排 + 有明确稳定键 + 有固定锚点兜底」三条，再增加区域。P1 先做 `conversation.composer` 与 `conversation.message-actions`，P2 做 `settings` 与 `sidebar.workspaces` 行内动作，P3 只做只读展示或整条显隐。
 
 ---
 
@@ -698,7 +700,7 @@ PR 比 issue 风险高，设计为 **M6 之后**：
 | **M0** | 发现与诊断（observe-only） | 五区域扫描、稳定键、诊断面板、冲突检测 | 在本机 10+ 插件环境完整列出 5 区域，无写 DOM |
 | **M1** | `sidebar.top` 排序/隐藏/分组 | 就地编辑、拖拽、撤销、预设 | 与 dsh-sidebar-manager 功能对齐，支持导入其状态 |
 | **M2** | `sidebar.footer` 排序/隐藏 + 表单模式 | 按 §20 容量自动切文字/图标；卡片型按 §25 | 10 个 footer 条目下无溢出、无基线错位 |
-| **M3** | `conversation.header` + `conversation.viewtabs` | actions/utilities 两段排序；View tab 排序/隐藏 + More | 图3/图4 的每个按钮都能识别并操作 |
+| **M3** | `conversation.header` + `conversation.viewtabs` | actions/utilities 两段排序；View tab 排序/隐藏 + More | 右上角与标题右侧的每个按钮都能识别并操作 |
 | **M4** | `rightbar` | 与 dsh-better-sidebar 协作：tab 顺序/默认 tab/宽度偏好 | 内置 6 tab + 3 第三方 tab 下可排序，刷新保留 |
 | **M5** | 布局文档/预设/导入导出/多窗口 | `dsh.layout/v1`、备份、合并 | 两台机器导入导出一致；冲突可解决 |
 | **M6** | 上游提案助手 | issue 生成、预览、同意闸门、审计 | 对一个真实插件生成可提交 issue；不自动提交 |

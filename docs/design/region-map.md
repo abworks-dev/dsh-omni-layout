@@ -1,21 +1,21 @@
 # 区域地图：用户说的位置在 DSH 里叫什么
 
 > 依据：DSH 桌面端 0.2.3-alpha.2（2026-11-30）的 `cordis_inspect` 客户端 Slots 树、本机已安装插件与用户提供的四张截图。
-> 目的：把「图 1 / 图 2 / 图 3 / 图 4」翻译成稳定的区域 ID 和宿主槽位，作为 `dsh-omni-layout` 与社区约定 §50 的共同输入。
+> 目的：把用户最初描述的四个位置翻译成稳定的区域 ID 和宿主槽位，作为 `dsh-omni-layout` 与社区约定 §50 的共同输入。
 
 ## 0. 一句话结论
 
 | 用户说法 | 推荐区域 ID | 是不是一个单独的宿主槽位？ |
 |---|---|---|
-| 图 1：sidebar header | `sidebar.top` | **不是**。由品牌、新会话、`sidebar.panellist` 三个槽位共同组成，没有 `sidebar.header` 这个槽位。 |
-| 图 2：sidebar footer | `sidebar.footer` | **不是单个槽位**。由 `sidebar.footer.action`（动作行）+ `sidebar.settings`（设置/头像座位）共同组成。 |
-| 图 3：右上角 | `conversation.header` 的 `utilities` + `corner` | **不是右侧栏**。是会话头部右对齐工具区 + 最右 corner 座位；右侧栏是第三栏 `rightbar`。 |
-| 图 4：标题右侧按钮 + 下侧 tabbar | 标题行属于 `conversation.header`；tabbar 属于 `conversation.viewtabs` | tabbar **不是独立槽位**，是 `conversation.view` 注册表的投影。 |
+| 侧栏顶部：sidebar header | `sidebar.top` | **不是**。由品牌、新会话、`sidebar.workspaces`、`sidebar.panellist` 等多个槽位共同组成，没有 `sidebar.header` 这个槽位。 |
+| 侧栏底部：sidebar footer | `sidebar.footer` | **不是单个槽位**。由 `sidebar.footer.action`（动作行）+ `sidebar.settings`（设置/头像座位）共同组成。 |
+| 右上角：工具条 | `conversation.header` 的 `utilities` + `corner` | **不是右侧栏**。是会话头部右对齐工具区 + 最右 corner 座位；右侧栏是第三栏 `rightbar`。 |
+| 标题右侧按钮 + 下侧 tabbar | 标题行属于 `conversation.header`；tabbar 属于 `conversation.viewtabs` | tabbar **不是独立槽位**，是 `conversation.view` 注册表的投影。 |
 | 右侧栏 | `rightbar` | 是 Root 的 single 占用者，内部有 keyed 的 `sidebar.right.pane.tab`。 |
 
 ---
 
-## 1. 图 1：侧栏顶部（`sidebar.top`）
+## 1. 侧栏顶部（`sidebar.top`）
 
 ### 1.1 实际结构
 
@@ -24,6 +24,8 @@ sidebar（single，整左列）
 ├── sidebar.brand.mark（single，品牌标记；展开时 28px 标记 + 品牌字标）
 ├── sidebar.brand.name（single，仅 expanded，品牌名）
 ├── sidebar.session.action（hoc，新会话行内容）
+├── sidebar.workspaces（single，工作区/会话浏览区；固定区，含
+│   sidebar.workspaces.session.row.action、sidebar.session.row.leading/trailing/hover）
 ├── sidebar.panellist（list，keyed by panel id；面板入口列表）
 │   └── factory: sidebar.panel.icon（每个面板的图标）
 └── sidebar.panellist.actions（list，面板列表「更多」菜单行）
@@ -35,15 +37,17 @@ sidebar（single，整左列）
 
 1. DeepSeek Harness 品牌行；
 2. 「新会话」整行按钮；
-3. 插件 / 插件市场 / 自动化任务 / 上下文洞察 / 代码评审 / 免费搜索 / 更多 —— 这一列就是 `sidebar.panellist` 的渲染结果；
-4. 「更多」里是 `sidebar.panellist.actions` 的菜单行。
+3. 「搜索」「更多」两个紧凑行；
+4. 工作区列表（`sidebar.workspaces`，固定区）；
+5. 插件 A / 插件 B / 工作流 / 数据面板 / 代码审查 / 搜索 —— 这一列是 `sidebar.panellist` 的示例渲染结果；
+6. 「更多」里是 `sidebar.panellist.actions` 的菜单行。
 
 ### 1.3 命名结论
 
 - 口语叫 **sidebar header** 没问题，但在 DSH 里不要把它当成一个可注册的 header 容器。
 - 社区约定和插件代码里统一用 **`sidebar.top`**。
-- 可编排的只有 `sidebar.panellist` 的条目；品牌、品牌名、新会话是固定锚点。
-- 图 1 的「更多」是宿主自己的收纳入口，不是插件的「已隐藏」列表。布局管理器可以把自己的隐藏项放在自己的管理器面板里，不要和宿主 More 混在一起。
+- 可编排的只有 `sidebar.panellist` 的条目；品牌、品牌名、新会话、`sidebar.workspaces`（工作区列表）是固定锚点。
+- 侧栏顶部的「更多」是宿主自己的收纳入口，不是插件的「已隐藏」列表。布局管理器可以把自己的隐藏项放在自己的管理器面板里，不要和宿主 More 混在一起。
 
 ### 1.4 本机实测条目
 
@@ -58,7 +62,7 @@ sidebar（single，整左列）
 
 ---
 
-## 2. 图 2：侧栏底部（`sidebar.footer`）
+## 2. 侧栏底部（`sidebar.footer`）
 
 ### 2.1 实际结构
 
@@ -83,8 +87,8 @@ sidebar（single）
 
 ### 2.2 截图里看到什么
 
-- 工作区最后一行「Magpie 代理与EAC渠道咨询 3天」下面是一排第三方 footer 图标；
-- 左下角是头像 AB；
+- 工作区最后一行「示例工作区」下面是一排第三方 footer 图标；
+- 左下角是示例用户头像（带在线状态点）；
 - 这一排对应 `sidebar.footer.action`，头像/设置对应 `sidebar.settings`。
 
 ### 2.3 命名结论
@@ -109,7 +113,7 @@ sidebar（single）
 
 ---
 
-## 3. 图 3：右上角工具条（`conversation.header` 的 `utilities` + `corner`）
+## 3. 右上角工具条（`conversation.header` 的 `utilities` + `corner`）
 
 ### 3.1 实际结构
 
@@ -128,7 +132,7 @@ main（keyed）
 
 ### 3.2 截图里看到什么
 
-图 3 的 5 个按钮，从左到右大致是：
+右上角的 5 个按钮，从左到右大致是：
 
 1. 深色圆角方块内三横线 —— 宿主 `session-panel`（会话面板/侧栏面板入口，order -10）；
 2. 方框面板 —— 宿主 `schedule-catalog`（自动化任务目录，order -5）；
@@ -141,7 +145,7 @@ main（keyed）
 - **这不是右侧栏**，是**会话头部右上角**；
 - 前 4 个属于 `conversation.session.header.utilities`（右对齐工具列表）；
 - 最右 1 个属于 `conversation.session.header.corner`（single，只能有一个控件）；
-- `conversation.session.header.actions` 是标题旁的动作（例如「标准模式」「费用明细」），和图 3 不是同一个 lane。
+- `conversation.session.header.actions` 是标题旁的动作（例如「标准模式」「费用明细」），和右上角不是同一个 lane。
 
 ### 3.3 命名结论
 
@@ -152,7 +156,7 @@ main（keyed）
 
 ---
 
-## 4. 图 4：标题右侧按钮 + 下侧 tabbar
+## 4. 标题右侧按钮 + 下侧 tabbar
 
 ### 4.1 标题行
 
@@ -164,7 +168,7 @@ conversation.session.header（single，session）
 │   ├── 「费用明细」按钮（dsh-cost-meter 等）
 │   └── 打印机图标（导出/打印）
 └── conversation.session.header.utilities（list，右对齐）
-    └── 图 3 的四个工具
+    └── 右上角的四个工具
 ```
 
 ### 4.2 tabbar
@@ -226,7 +230,7 @@ rightbar（single，root；ownerProps { width, viewportWidth, canShow }）
 ### 5.3 命名结论
 
 - 统一叫 **`rightbar`**。
-- 图 3 的「右栏」按钮是 `conversation.session.header.corner` 的右栏开关，不是 `rightbar` 本身。
+- 右上角的「右栏」按钮是 `conversation.session.header.corner` 的右栏开关，不是 `rightbar` 本身。
 - `rightbar` 的 tab 顺序/隐藏要和 dsh-better-sidebar 协商，不能和它的拖拽/固定逻辑抢写。
 
 ---

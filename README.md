@@ -8,7 +8,7 @@
 
 | 区域 ID | 用户看到的位置 | 典型内容 |
 | --- | --- | --- |
-| `sidebar.top` | 左侧栏顶部（口语中的 sidebar header） | 品牌、新会话、面板列表、插件入口 |
+| `sidebar.top` | 左侧栏顶部（口语中的 sidebar header） | 品牌、新会话、工作区列表、面板列表、插件入口 |
 | `sidebar.footer` | 左侧栏底部 | 设置旁的动作、账号/设备/数据类入口 |
 | `rightbar` | 右侧栏 | 右栏页签顺序、默认页签、展开/关闭 |
 | `conversation.header` | 会话标题行及右上角 | 标题旁动作、右对齐工具、最右角控件 |
@@ -25,6 +25,8 @@
 
 ## 设计图
 
+> 以下为按 DSH 桌面端界面结构重建的示意图，不是真实截图；界面内容全部为示例。
+
 ![五区域总览](docs/design/assets/regions-overview.png)
 
 *五区域总览：`sidebar.top`、`sidebar.footer`、`conversation.header`、`conversation.viewtabs`、`rightbar`。*
@@ -39,7 +41,7 @@
 
 ## 管理范围
 
-v1 先实现五个核心区域；`conversation.composer`、`conversation.message-actions`、`settings`、`sidebar.workspaces`、`shell.bottom` 作为扩展候选，按 P1/P2/P3 分批接入，详见[设计稿 §5A](docs/design/dsh-omni-layout.md#5a-设计渲染与扩展候选v02)。
+v1 先实现五个核心区域；`conversation.composer`、`conversation.message-actions`、`settings`、`sidebar.workspaces` 行内动作、`shell.bottom` 作为扩展候选，按 P1/P2/P3 分批接入，详见[设计稿 §5A](docs/design/dsh-omni-layout.md#5a-设计渲染与扩展候选v02)。
 
 ## 开发
 
